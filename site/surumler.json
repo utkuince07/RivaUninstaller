@@ -1,4 +1,7 @@
 [
+ {"surum": "2.2.1", "tarih": "2026-12-28", "notlar": [
+  "Android: arama artık telefonla gelen uygulamaları da buluyor",
+  "Windows sürümünde değişiklik yok"]},
  {"surum": "2.2.0", "tarih": "2026-12-28", "notlar": [
   "Android sürümü çıktı: disk haritası, toplu kaldırma, kalıntı klasörleri ve karantina telefonda da var",
   "Windows sürümünde değişiklik yok, numara iki platformda aynı kalsın diye yükseldi"]},
