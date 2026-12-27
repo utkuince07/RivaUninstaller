@@ -33,7 +33,9 @@ jobs:
           Write-Host "Pencere: $($p.MainWindowTitle)"
           if (-not (Test-Path "$env:LOCALAPPDATA\RivaUninstaller\Arayuz\EBWebView")) { throw 'Arayüz başlamadı' }
           if (Select-String -Path kanit\gunluk-*.txt -Pattern 'Exception' -Quiet -ErrorAction SilentlyContinue) { throw 'Günlükte hata var' }
-          Stop-Process -Id $p.Id -Force
+          $null = $p.CloseMainWindow()
+          if (-not $p.WaitForExit(15000)) { Stop-Process -Id $p.Id -Force; throw 'Pencere kapandi ama islem acik kaldi' }
+          Write-Host 'Kapanis tamam'
       - name: Kendini güncellemeyi dene
         shell: powershell
         env:
@@ -61,7 +63,8 @@ jobs:
           $local = 'sha256:' + (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
           Write-Host "GitHub $digest / disk $local"
           if ($digest -ne $local) { throw 'Dosya yayımlananla aynı değil' }
-          $first.Refresh(); if (-not $first.HasExited) { throw 'Eski sürüm kapanmadı' }
+          if (-not $first.WaitForExit(10000)) { throw "Eski surum kapanmadi, pencere: $((Get-Process -Id $first.Id).MainWindowHandle)" }
+          Write-Host 'Eski surum kapandi'
           if ($v -ge [version]'2.1.0' -and (Get-ChildItem eski\*.eski)) { throw 'Eski dosya temizlenmedi' }
           $new | Stop-Process -Force
       - uses: actions/upload-artifact@v4

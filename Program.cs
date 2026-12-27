@@ -44,6 +44,8 @@ namespace Riva
             Application.ThreadException += (s, e) => Fail(e.Exception);
             try { SecureDataFolder(); Start(); }
             catch (Exception ex) { Fail(ex); }
+            // Gömülü PowerShell'in iş parçacığı, pencere kapandıktan sonra da işlemi açık tutuyordu
+            Environment.Exit(0);
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
