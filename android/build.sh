@@ -13,15 +13,19 @@ if [ ! -x "$BT/aapt2" ] || [ ! -f "$JAR" ]; then
   rm -rf "${SDK:?}/build-tools" "${SDK:?}/platform"; mv "$T/android-15" "$BT"; mv "$T/android-34" "$SDK/platform"; rm -rf "${T:?}"
 fi
 rm -rf "${ROOT:?}/out"; mkdir -p "$OUT/classes" "$OUT/gen"
-DBG=(); [ "${DENEME:-0}" = 1 ] && DBG=(--debug-mode)
+DBG=(); SERVER=; cp AndroidManifest.xml "$OUT/AndroidManifest.xml"
+if [ "${DENEME:-0}" = 1 ]; then
+  DBG=(--debug-mode); SERVER=http://127.0.0.1:8765   # güncelleme denemesi için bilgisayardaki sahte sürüm sunucusu
+  sed -i 's/usesCleartextTraffic="false"/usesCleartextTraffic="true"/' "$OUT/AndroidManifest.xml"
+fi
 "$BT/aapt2" compile --dir res -o "$OUT/res.zip"
-"$BT/aapt2" link "${DBG[@]}" -o "$OUT/app.apk" -I "$JAR" --manifest AndroidManifest.xml -A assets "$OUT/res.zip" --min-sdk-version 26 --target-sdk-version 34 --version-code "$CODE" --version-name "$VERSION"
-echo "package com.riva.uninstaller; final class BuildInfo { static final String VERSION = \"$VERSION\"; }" > "$OUT/gen/BuildInfo.java"
+"$BT/aapt2" link "${DBG[@]}" -o "$OUT/app.apk" -I "$JAR" --manifest "$OUT/AndroidManifest.xml" -A assets "$OUT/res.zip" --min-sdk-version 26 --target-sdk-version 34 --version-code "$CODE" --version-name "$VERSION"
+echo "package com.riva.uninstaller; final class BuildInfo { static final String VERSION = \"$VERSION\", TEST_SERVER = \"$SERVER\"; }" > "$OUT/gen/BuildInfo.java"
 javac -nowarn -Xlint:-options -encoding UTF-8 -source 8 -target 8 -bootclasspath "$JAR" -classpath "$BT/core-lambda-stubs.jar" -d "$OUT/classes" $(find java "$OUT/gen" -name '*.java')
 "$BT/d8" --release --min-api 26 --lib "$JAR" --output "$OUT" $(find "$OUT/classes" -name '*.class')
 (cd "$OUT" && zip -q app.apk classes.dex)
 "$BT/zipalign" -f -p 4 "$OUT/app.apk" "$OUT/aligned.apk"
-if [ "${DENEME:-0}" = 1 ]; then
+if [ "${DENEME:-0}" = 1 ] && [ -z "${ANDROID_KEYSTORE:-}" ]; then
   ANDROID_KEYSTORE=$OUT/deneme.keystore; ANDROID_KEYSTORE_PASS=deneme123
   keytool -genkeypair -keystore "$ANDROID_KEYSTORE" -storepass deneme123 -alias riva -keyalg RSA -keysize 2048 -validity 100 -dname CN=Deneme 2>/dev/null
 fi

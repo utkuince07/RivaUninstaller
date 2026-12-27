@@ -39,6 +39,9 @@ async function remove(a){if(busy||gone.includes(a)||APPS.length-gone.length<3)re
 undo.onclick=()=>{if(busy)return;touched=true;const a=gone.pop();if(!a)return;a.el.disabled=false;a.el.style.visibility='';a.el.classList.remove('out0','out1');draw();status();a.el.focus({preventScroll:true})};
 new ResizeObserver(draw).observe(area);draw();
 if(!still)setTimeout(()=>{if(!touched&&scrollY<300&&!document.hidden)remove(APPS[3])},2600);
+// ---- Android: APK son sürümde varsa doğrudan ona bağlan
+new IntersectionObserver((es,o)=>{if(!es.some(e=>e.isIntersecting))return;o.disconnect();fetch('https://api.github.com/repos/utkuince07/RivaUninstaller/releases/latest').then(r=>r.ok?r.json():null).then(r=>{if(!r)return;const a=r.assets.find(x=>x.name==='RivaUninstaller.apk');
+  if(a)$('#apk').href='https://github.com/utkuince07/RivaUninstaller/releases/latest/download/RivaUninstaller.apk';else{$('#apk').hidden=true;$('#apks').textContent='Android sürümü çok yakında burada.'}}).catch(()=>{})},{rootMargin:'500px'}).observe($('#android'));
 // ---- canlı deneme
 const app=$('#app'),shot=$('#shot'),tt=$('#tt'),tabs=[...document.querySelectorAll('#tabs button')],order=['home','programs','windows','force','startup','junk','quar'];let cur='home';
 const show=()=>{const n=app.contentDocument&&app.contentDocument.querySelectorAll('.nav');if(n&&n.length)n[order.indexOf(cur)].click()};

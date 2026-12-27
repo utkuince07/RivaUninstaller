@@ -1,8 +1,10 @@
 // Emülatörde uçtan uca deneme: örnek uygulamayı gerçekten kaldırır, kalıntısını karantinaya alır ve geri yükler.
-// Kullanım: node android/test/e2e.mjs riva.apk kurban.apk   (adb'ye bağlı emülatör; APK DENEME=1 ile derlenmiş olmalı)
+// Kullanım: node android/test/e2e.mjs riva.apk kurban.apk yeni.apk   (adb'ye bağlı emülatör; APK DENEME=1 ile derlenmiş olmalı)
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
-const [riva, victim] = process.argv.slice(2), PKG = 'com.riva.uninstaller', V = 'com.riva.kurban';
+import { createHash } from 'node:crypto';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+const [riva, victim, newer] = process.argv.slice(2), PKG = 'com.riva.uninstaller', V = 'com.riva.kurban';
 const adb = (...a) => execFileSync('adb', a, { timeout: 90000, maxBuffer: 1 << 26 }), sh = c => adb('shell', c).toString().replace(/\r/g, '').trim();
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let bad = 0; const ok = (n, c) => { if (!c) bad++; console.log((c ? 'ok   ' : 'FAIL ') + n); };
@@ -22,6 +24,7 @@ try {
   const ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise((a, b) => { ws.onopen = a; ws.onerror = b; });
   let id = 0; const w = new Map(); ws.onmessage = e => { const m = JSON.parse(e.data); w.get(m.id)?.(m); };
   const js = expression => new Promise((a, b) => { const n = ++id; w.set(n, m => m.result?.exceptionDetails ? b(new Error(JSON.stringify(m.result.exceptionDetails.exception?.description))) : a(m.result?.result?.value)); ws.send(JSON.stringify({ id: n, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } })); });
+  globalThis.js = js; await js(`window.hatalar=[];addEventListener('error',e=>hatalar.push(e.message));addEventListener('unhandledrejection',e=>hatalar.push(String(e.reason)));1`);
   const text = s => js(`document.querySelector(${JSON.stringify(s)})?.textContent||''`);
   console.log('WebView', await js('navigator.userAgent'), 'Android', sh('getprop ro.build.version.release'));
   await until('uygulama listesi', () => js(`S.apps&&Object.keys(S.use).length>0`)); await wait(1500); shot('ozet');
@@ -44,8 +47,18 @@ try {
   await js(`go('left');1`); await wait(1500); shot('karantina');
   await js(`kact('restore',S.kept[0]);1`); await until('geri yükleme', () => js('S.kept.length===0')); ok('geri yüklendi', sh('cat /sdcard/com.riva.kurban/a/b.txt') === 'veri');
   await js(`call('quarantine',{paths:['/storage/emulated/0/com.riva.kurban'],label:'x'})`); await js(`call('kept').then(k=>call('purge',{item:k[0].id}))`); ok('kalıcı silindi', sh('ls /sdcard/RivaKarantina') === '');
-  const up = await js(`call('updates').then(r=>'sürüm '+r.length,e=>'hata '+e.message)`); console.log('güncelleme denetimi:', up); ok('güncelleme yanıtı', /^sürüm|GitHub yanıtı: (403|429)/.test(up.replace('hata ', '')));
   sh('input keyevent 4'); await wait(800); ok('geri tuşu özete döner', await js('S.page') === 'home');
-  ok('çökme yok', !adb('logcat', '-d', '-s', 'AndroidRuntime:E').toString().includes(PKG));
-} catch (e) { bad++; console.log('FAIL', e.message); try { shot('hata'); console.log(adb('logcat', '-d', '-t', '150', '-s', 'Riva:*', 'AndroidRuntime:E', 'chromium:*').toString()); } catch { } }
+  ok('arayüzde hata yok', (await js('hatalar.join()')) === ''); ok('çökme yok', !adb('logcat', '-d', '-s', 'AndroidRuntime:E').toString().includes(PKG));
+
+  // ---- uygulama içi güncelleme: sahte sürüm sunucusundan 9.0.0
+  const apk = readFileSync(newer), old = sh(`dumpsys package ${PKG} | grep versionName`); let sha = '0'.repeat(64), hits = [];
+  const srv = createServer((q, r) => { hits.push(q.url); if (q.url.endsWith('.apk')) return r.end(apk); r.end(JSON.stringify([{ tag_name: 'v9.0.0', published_at: '2027-01-01T00:00:00Z', body: '- Deneme notu', assets: [{ name: 'RivaUninstaller.apk', size: apk.length, digest: 'sha256:' + sha }] }, { tag_name: 'v2.1.0', assets: [{ name: 'RivaUninstaller.exe', size: 5, digest: 'sha256:' + sha }] }])); });
+  await new Promise(r => srv.listen(8765, '127.0.0.1', r)); adb('reverse', 'tcp:8765', 'tcp:8765'); sh(`appops set ${PKG} REQUEST_INSTALL_PACKAGES allow`);
+  await js(`go('set');check()`); ok('yeni sürüm bulundu', (await text('.top+.in')).includes('Riva 9.0.0 hazır') && (await text('.rel')).includes('Deneme notu') && await js('S.rels.length') === 1);
+  await js(`update(S.rels[0])`); ok('özeti tutmayan dosya kurulmaz', (await text('.sheet')).includes('doğrulanamadı') && sh(`dumpsys package ${PKG} | grep versionName`) === old);
+  sha = createHash('sha256').update(apk).digest('hex'); await js(`rivaBack();check()`); await js(`update(S.rels[0]);1`); await wait(2500); shot('guncelleme-onayi'); await tap('button1');
+  ok('9.0.0 kuruldu', await until('güncelleme', () => sh(`dumpsys package ${PKG} | grep versionName`).includes('9.0.0'))); srv.close();
+  sh(`am start -W -n ${PKG}/.MainActivity`); await wait(3000); shot('guncellendi'); ok('güncellenince açılıyor', sh('pidof ' + PKG) !== '');
+  ok('güncellemede çökme yok', !adb('logcat', '-d', '-s', 'AndroidRuntime:E').toString().includes(PKG));
+} catch (e) { bad++; console.log('FAIL', e.message); try { shot('hata'); console.log(adb('logcat', '-d', '-t', '150', '-s', 'Riva:*', 'AndroidRuntime:E', 'chromium:*').toString()); console.log(await globalThis.js?.('JSON.stringify({p:S.perm,n:S.apps&&S.apps.length,u:Object.keys(S.use).length,t:document.body.innerText.slice(0,300)})')); } catch { } }
 console.log('HATA:', bad); process.exit(bad ? 1 : 0);

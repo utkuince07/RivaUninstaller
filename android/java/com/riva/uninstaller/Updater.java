@@ -31,11 +31,11 @@ final class Updater {
     static volatile MainActivity ui;
 
     private static HttpURLConnection get(String url) throws IOException {
-        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        HttpURLConnection c = (HttpURLConnection) new URL(BuildInfo.TEST_SERVER.isEmpty() ? url : url.replaceFirst("^https://[^/]+", BuildInfo.TEST_SERVER)).openConnection();
         c.setConnectTimeout(15000); c.setReadTimeout(30000); c.setUseCaches(false);
         c.setRequestProperty("User-Agent", "RivaUninstaller");
         if (c.getResponseCode() != 200) { int r = c.getResponseCode(); c.disconnect(); throw new IOException("GitHub yanıtı: " + r); }
-        if (!"https".equals(c.getURL().getProtocol())) { c.disconnect(); throw new IOException("Güvenli olmayan adrese yönlendirildi"); }
+        if (!"https".equals(c.getURL().getProtocol()) && BuildInfo.TEST_SERVER.isEmpty()) { c.disconnect(); throw new IOException("Güvenli olmayan adrese yönlendirildi"); }
         return c;
     }
 

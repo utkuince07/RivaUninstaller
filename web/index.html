@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Riva Uninstaller: Windows için program kaldırıcı</title>
-<meta name="description" content="Programı kaldırır, geride kalanları bulur ve karantinaya alır. Windows 10 ve 11 için tek exe, kurulum yok.">
+<title>Riva Uninstaller: Windows ve Android için kaldırıcı</title>
+<meta name="description" content="Programı kaldırır, geride kalanları bulur ve karantinaya alır. Windows ve Android için.">
 <link rel="canonical" href="https://rivauninstaller.vercel.app/">
 <meta property="og:title" content="Riva Uninstaller"><meta property="og:description" content="Programı kaldırır, geride kalanları bulur ve karantinaya alır."><meta property="og:type" content="website"><meta property="og:url" content="https://rivauninstaller.vercel.app/"><meta property="og:image" content="https://rivauninstaller.vercel.app/paylas.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#053B34"><link rel="icon" href="/riva.png">
@@ -10,7 +10,7 @@
 <a class="skip" href="#ana">İçeriğe geç</a>
 <header id="ust"><div class="w bar">
  <a class="logo" href="#ana" aria-label="Riva Uninstaller, başa dön"><img src="/riva.png" alt="" width="34" height="34">Riva</a>
- <nav id="menu" aria-label="Sayfa bölümleri"><a href="#nasil">Nasıl çalışır?</a><a href="#dene">Canlı dene</a><a href="#guvenlik">Güvenlik</a><a href="#yenilikler">Yenilikler</a><a href="#sorular">Sorular</a></nav>
+ <nav id="menu" aria-label="Sayfa bölümleri"><a href="#nasil">Nasıl çalışır?</a><a href="#dene">Canlı dene</a><a href="#guvenlik">Güvenlik</a><a href="#android">Android</a><a href="#yenilikler">Yenilikler</a><a href="#sorular">Sorular</a></nav>
  <a class="b sm" href="{{INDIR}}">{{ic:download}}İndir</a>
  <button class="mb" id="mb" aria-expanded="false" aria-controls="menu" aria-label="Menü">{{ic:menu}}</button>
 </div></header>
@@ -21,7 +21,7 @@
   <h1>Kaldırdığın program gerçekten gitsin</h1>
   <p>Riva programı kaldırır, geride bıraktığı klasörleri ve kayıtları bulur, sen onaylayınca karantinaya alır. Bir şey bozulursa geri yüklersin.</p>
   <div class="acts"><a class="b pri" href="{{INDIR}}">{{ic:download}}Windows için indir</a><a class="b out" href="#dene">{{ic:mouse-pointer-click}}Tarayıcıda dene</a></div>
-  <p class="s">Ücretsiz beta. Windows 10 ve 11, 1,4 MB tek exe, kurulum yok.</p>
+  <p class="s">Ücretsiz beta. Windows 10 ve 11, 1,4 MB tek exe, kurulum yok. <a href="#android">Android sürümü de var.</a></p>
  </div>
  <div class="disk" id="disk" role="group" aria-label="Örnek disk haritası. Bir programa basınca kaldırılır.">
   <div class="tiles" id="tiles"></div>
@@ -67,6 +67,13 @@
  <div class="vault" aria-hidden="true"><div class="fold">{{ic:folder}}<b>Windows</b><i>{{ic:lock}}</i></div><div class="fold">{{ic:folder}}<b>Belgeler</b><i>{{ic:lock}}</i></div><div class="fold">{{ic:folder}}<b>Masaüstü</b><i>{{ic:lock}}</i></div><p>Bu klasörlerin silinmesi engellenir</p></div>
 </div></section>
 
+<section id="android" class="band droid"><div class="w two">
+ <div><h2>Telefonun için de var</h2><p>Hangi uygulama ne kadar yer kaplıyor, en son ne zaman açtın, hepsi tek ekranda. İşaretle, sırayla kaldır, geride kalan klasörleri karantinaya al.</p>
+  <ul><li>Root istemez. Her kaldırmayı Android sana ayrıca sorar.</li><li>Telefonla gelen uygulamaları Android sildirmez. Riva devre dışı bırakma sayfasını açar ya da bilgisayardan kaldırma komutunu verir.</li><li>Uygulama listen telefonundan çıkmaz.</li></ul>
+  <div class="acts"><a class="b ink" id="apk" href="{{DEPO}}/releases">{{ic:download}}Android için indir</a></div><p class="s" id="apks">Android 8 ve üstü, APK dosyası. Play Store'da yok; tarayıcına kurulum izni vermen gerekir.</p></div>
+ <div class="phones"><img src="/ekran/android-ozet.webp" alt="Riva Android özet ekranı: uygulamaların disk haritası" width="390" height="800" loading="lazy"><img src="/ekran/android-kaldir.webp" alt="Üç uygulama seçilmiş kaldırma listesi" width="390" height="800" loading="lazy"></div>
+</div></section>
+
 <section id="yenilikler" class="band"><div class="w two news">
  <div><h2>Kendini güncel tutar</h2><p>Yeni sürüm çıkınca Riva haber verir. Tek düğmeyle indirir, SHA-256 özetiyle doğrular ve yeniden açılır. Sen istemeden hiçbir şey inmez.</p>
   <div class="upcard" aria-hidden="true"><div class="r">{{ic:circle-arrow-up}}<div><b>Yeni sürüm hazır</b><small class="x1">İndiriliyor</small><small class="x2">Doğrulandı, yeniden açılıyor</small></div></div><div class="pg"><i></i></div></div></div>
@@ -78,6 +85,7 @@
  <details name="s"><summary>Windows neden uyarı gösteriyor?{{ic:plus}}</summary><p>Riva henüz dijital olarak imzalı değil, SmartScreen bu yüzden uyarabilir. Kaynak kodunu GitHub'da inceleyebilir, exe'yi kendin de derleyebilirsin.</p></details>
  <details name="s"><summary>Her şeyi geri alabilir miyim?{{ic:plus}}</summary><p>Hayır. Karantina yalnızca Riva'nın bulduğu kalıntıları saklar. Programın kendi kaldırıcısının sildikleri, Microsoft uygulamaları ve temizlenen geçici dosyalar oraya girmez.</p></details>
  <details name="s"><summary>Riva nasıl güncellenir?{{ic:plus}}</summary><p>2.1.0 ve sonrası yeni sürümü kendisi bulup haber verir, düğmeye basman yeter. Daha eski bir sürüm kullanıyorsan yenisini bir kez buradan indir.</p></details>
+ <details name="s"><summary>Android sürümü neden izin istiyor?{{ic:plus}}</summary><p>Kullanım erişimi boyutları ve son açılma tarihini, dosya erişimi kalıntı klasörlerini görmek içindir. İkisini de vermeden uygulama kaldırabilirsin.</p></details>
  <details name="s"><summary>İnternete ne gönderiyor?{{ic:plus}}</summary><p>Yalnızca yeni sürüm var mı diye GitHub'a bakar. Program listen veya kişisel bilgilerin gönderilmez. Denetimi Güncelleme sayfasından kapatabilirsin.</p></details>
  <details name="s"><summary>Edge'i silersem Riva çalışır mı?{{ic:plus}}</summary><p>Evet. Riva, Edge'den ayrı bir bileşen olan WebView2'yi kullanır ve onu silmez. Edge'i kaldırmadan önce başka bir tarayıcı kurman gerekir.</p></details>
  <details name="s"><summary>Neden yönetici izni istiyor?{{ic:plus}}</summary><p>Tüm kullanıcılar için kurulmuş programları, hizmetleri ve sistem kayıtlarını kaldırmak için Windows bu izni şart koşar.</p></details>
@@ -85,5 +93,5 @@
 
 <section class="end"><div class="w"><h2>Diskinde neler kalmış, bir bak</h2><div class="acts"><a class="b ink" href="{{INDIR}}">{{ic:download}}Windows için indir</a><a class="b ghost" href="{{DEPO}}">{{ic:code-xml}}Kaynak kodu</a></div></div><div class="deco" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></section>
 </main>
-<footer><div class="w"><a class="logo" href="#ana"><img src="/riva.png" alt="" width="28" height="28">Riva</a><p>Riva Uninstaller bağımsız bir projedir, Microsoft ile bağlantılı değildir. Program adları sahiplerine aittir.</p><nav aria-label="Alt bağlantılar"><a href="{{DEPO}}">GitHub</a><a href="{{DEPO}}/releases">Sürümler</a><a href="{{DEPO}}/issues">Hata bildir</a></nav></div></footer>
+<footer><div class="w"><a class="logo" href="#ana"><img src="/riva.png" alt="" width="28" height="28">Riva</a><p>Riva Uninstaller bağımsız bir projedir, Microsoft ve Google ile bağlantılı değildir. Program adları sahiplerine aittir.</p><nav aria-label="Alt bağlantılar"><a href="{{DEPO}}">GitHub</a><a href="{{DEPO}}/releases">Sürümler</a><a href="{{DEPO}}/issues">Hata bildir</a></nav></div></footer>
 <script>/*APP*/</script></body></html>

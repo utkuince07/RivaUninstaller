@@ -1,4 +1,7 @@
 'use strict';
+// Güncellenmemiş eski WebView'lar için (Chrome 86 ve 84 öncesi)
+if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(...k){this.textContent='';this.append(...k)};
+{const t=document.createElement('div');t.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute';t.append(document.createElement('i'),document.createElement('i'));document.body.append(t);if(t.scrollHeight!==1)document.documentElement.classList.add('nogap');t.remove()}
 const $=(s,r=document)=>r.querySelector(s);
 // Bütün metinler textContent ile yazılır: uygulama adları güvenilmez veridir.
 function h(tag,props,...kids){const [t,...c]=tag.split('.'),e=document.createElement(t||'div');if(c.length)e.className=c.join(' ');

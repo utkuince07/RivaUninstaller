@@ -1,10 +1,10 @@
 # Riva Uninstaller
 
-Windows 10 ve 11 için program kaldırıcı. Programı kaldırır, geride kalanları bulur ve silmek yerine karantinaya alır; bir şey bozulursa geri yüklersin.
+Windows ve Android için program kaldırıcı. Programı kaldırır, geride kalanları bulur ve silmek yerine karantinaya alır; bir şey bozulursa geri yüklersin.
 
 ![Genel bakış](docs/genel-bakis.png)
 
-**[İndir](https://github.com/utkuince07/rivauninstaller/releases)** · **[Siteyi aç](https://rivauninstaller.vercel.app)** · Tek exe, kurulum yok. Beta sürümdür.
+**[İndir](https://github.com/utkuince07/rivauninstaller/releases)** · **[Siteyi aç](https://rivauninstaller.vercel.app)** · Windows 10/11 için tek exe, Android 8 ve üstü için APK. Beta sürümdür.
 
 ## Ne yapar?
 
@@ -16,6 +16,14 @@ Windows 10 ve 11 için program kaldırıcı. Programı kaldırır, geride kalanl
 - **Başlangıç ve temizlik:** Açılışta çalışanları kapatır, geçici dosyaları siler.
 - **Güncelleme:** Yeni sürüm çıkınca haber verir; tek düğmeyle indirir, SHA-256 ile doğrular ve yeniden açılır. Sen istemeden hiçbir şey inmez.
 - **Deneme modu:** Ne yapılacağını gösterir, hiçbir şey silmez.
+
+## Android sürümü
+
+- Uygulamaları boyutuna, önbelleğine ve son kullanımına göre sıralar, disk haritasında gösterir.
+- Seçtiklerini sırayla kaldırır. Her birinde Android'in kendi onay penceresi açılır; root gerekmez.
+- Ortak depolamada kalan klasörleri bulur, karantinaya alır ve geri yükler. `Android/data` klasörlerini Android kendisi siler.
+- Telefonla gelen uygulamaları doğrudan silemez: devre dışı bırakma sayfasını açar veya bilgisayardan (adb) kaldırma komutunu gösterir.
+- Yeni sürümü haber verir, SHA-256 ile doğrular ve kurar.
 
 ## Bilmen gerekenler
 
@@ -30,7 +38,15 @@ Windows 10 ve 11 için program kaldırıcı. Programı kaldırır, geride kalanl
 dotnet build RivaUninstaller.csproj -c Release -o out
 ```
 
-Arayüzü (`ui/`) veya siteyi (`web/`) değiştirdiysen önce topla:
+Android (Gradle gerekmez, araçları kendisi indirir):
+
+```bash
+DENEME=1 android/build.sh
+```
+
+`DENEME=1` geçici anahtarla imzalar. Yayımlanan APK, depo sırlarındaki `ANDROID_KEYSTORE_B64` ve `ANDROID_KEYSTORE_PASS` ile imzalanır. Güncellemeler yalnızca aynı anahtarla kurulabilir; anahtarı kaybetme.
+
+Arayüzleri (`ui/`, `android/ui/`) veya siteyi (`web/`) değiştirdiysen önce topla:
 
 ```bash
 npm i --no-save lucide-static @fontsource-variable/bricolage-grotesque @fontsource-variable/figtree
@@ -44,6 +60,7 @@ python3 ui/build.py node_modules
 | `MainForm.cs` | WebView2 penceresi |
 | `Updater.cs` | Uygulama içi güncelleme |
 | `ui/` | Arayüz |
+| `android/` | Android uygulaması; `ui/` telefon arayüzü, `test/` denemeler |
 | `web/` | Tanıtım sayfasının kaynağı |
 | `site/` | Yayımlanan site (Vercel); `index.html` ve `deneme.html` üretilir |
 
@@ -52,4 +69,4 @@ python3 ui/build.py node_modules
 1. `RivaUninstaller.csproj` içindeki sürümü artır, `site/surumler.json` başına notlarını ekle, `ui/build.py` çalıştır.
 2. GitHub'da aynı numarayla (`v2.1.0` gibi) bir sürüm yayımla. Ön sürümler kullanıcılara bildirilmez.
 
-`v` ile başlayan bir etiket gönderilince exe Windows'ta derlenir, açılıp denenir ve yayımlanır.
+`v` ile başlayan bir etiket gönderilince exe Windows'ta, APK Android 11 ve 14 emülatörlerinde denenir, sonra ikisi birlikte yayımlanır.
