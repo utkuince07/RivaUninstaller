@@ -62,4 +62,6 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           sha256sum RivaUninstaller.exe > SHA256.txt
-          gh release create "$TAG" RivaUninstaller.exe SHA256.txt "ekran.png#Windows test ekranı" --repo "$GITHUB_REPOSITORY" --title "Riva Uninstaller $TAG" --notes "Beta sürüm. Exe, GitHub Actions üzerinde Windows makinesinde derlendi ve açılışı denendi. İmzasız olduğu için SmartScreen uyarı gösterebilir. İlk denemede Deneme modunu açman önerilir."
+          # Sürüm GitHub sayfasından açıldıysa dosyaları ona ekle, yoksa oluştur
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "Riva Uninstaller $TAG" --notes "Beta sürüm. Exe imzasız olduğu için SmartScreen uyarı gösterebilir. İlk denemede Deneme modunu aç."
+          gh release upload "$TAG" RivaUninstaller.exe SHA256.txt "ekran.png#Windows test ekranı" --repo "$GITHUB_REPOSITORY" --clobber
