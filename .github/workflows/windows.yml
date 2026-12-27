@@ -56,8 +56,11 @@ jobs:
           $v = [version](Get-Item $exe).VersionInfo.FileVersion
           Write-Host "Güncellendi: 1.0.0 -> $v, pencere: $($new.MainWindowTitle)"
           if ($v -le [version]'1.0.0.0' -or $new.MainWindowTitle -ne "Riva Uninstaller $($v.ToString(3))") { throw 'Sürüm değişmedi' }
-          $digest = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/v$($v.ToString(3))" --jq '.assets[] | select(.name=="RivaUninstaller.exe") | .digest'
-          if ($digest -ne ('sha256:' + (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower())) { throw 'Dosya yayımlananla aynı değil' }
+          $rel = (gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/v$($v.ToString(3))") -join '' | ConvertFrom-Json
+          $digest = ($rel.assets | Where-Object name -eq 'RivaUninstaller.exe').digest
+          $local = 'sha256:' + (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
+          Write-Host "GitHub $digest / disk $local"
+          if ($digest -ne $local) { throw 'Dosya yayımlananla aynı değil' }
           $first.Refresh(); if (-not $first.HasExited) { throw 'Eski sürüm kapanmadı' }
           if ($v -ge [version]'2.1.0' -and (Get-ChildItem eski\*.eski)) { throw 'Eski dosya temizlenmedi' }
           $new | Stop-Process -Force
