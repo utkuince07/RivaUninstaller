@@ -25,10 +25,10 @@ try {
   const ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise((a, b) => { ws.onopen = a; ws.onerror = b; });
   let id = 0; const w = new Map(); ws.onmessage = e => { const m = JSON.parse(e.data); w.get(m.id)?.(m); };
   const js = expression => new Promise((a, b) => { const n = ++id; const t = setTimeout(() => b(new Error('Yanıt yok: ' + expression.slice(0, 80))), 45000); w.set(n, m => (clearTimeout(t), 0) || m.result?.exceptionDetails ? b(new Error(JSON.stringify(m.result.exceptionDetails.exception?.description))) : a(m.result?.result?.value)); ws.send(JSON.stringify({ id: n, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } })); });
-  globalThis.js = js; await js(`window.hatalar=[];addEventListener('error',e=>hatalar.push(e.message));addEventListener('unhandledrejection',e=>hatalar.push(String(e.reason)));1`);
+  globalThis.js = js;
   const text = s => js(`document.querySelector(${JSON.stringify(s)})?.textContent||''`);
   console.log('WebView', await js('navigator.userAgent'), 'Android', sh('getprop ro.build.version.release'));
-  await until('uygulama listesi', () => js(`S.apps&&Object.keys(S.use).length>0`)); await wait(1500); shot('ozet');
+  await until('uygulama listesi', () => js(`S.apps&&Object.keys(S.use).length>0`)); await js(`window.hatalar=[];addEventListener('error',e=>hatalar.push(e.message));addEventListener('unhandledrejection',e=>hatalar.push(String(e.reason)));1`); await wait(1500); shot('ozet');
   ok('izinler görünüyor', await js('S.perm.usage&&S.perm.files'));
   ok('örnek uygulama listede', await js(`S.apps.some(a=>a.pkg==='${V}'&&a.title==='Kurban Uygulama'&&!a.sys)`));
   ok('boyut ölçüldü', await js(`(S.use['${V}']||{}).app>0`)); ok('depolama', await js('S.disk.total>S.disk.free&&S.disk.free>0'));

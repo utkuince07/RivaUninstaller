@@ -1,7 +1,7 @@
 name: Derle ve dene
 on:
   push:
-    branches: [main, android]
+    branches: [main]
     tags: ['v*']
   pull_request:
   workflow_dispatch:
