@@ -66,7 +66,7 @@ public final class MainActivity extends Activity {
     private boolean dark() { return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES; }
 
     private void send(JSONObject o) {
-        String js = "rivaMsg(" + o.toString().replace("\u2028", "\\u2028").replace("\u2029", "\\u2029") + ")";
+        String js = "window.rivaMsg&&rivaMsg(" + o.toString().replace("\u2028", "\\u2028").replace("\u2029", "\\u2029") + ")";
         runOnUiThread(() -> { if (!isDestroyed()) web.evaluateJavascript(js, null); });
     }
 

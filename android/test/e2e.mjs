@@ -14,7 +14,7 @@ const shot = n => writeFileSync(`kanit-android/${++shots}-${n}.png`, adb('exec-o
 const has = p => sh('pm list packages').split('\n').includes('package:' + p), dir = d => sh(`[ -d "${d}" ] && echo var || echo yok`) === 'var';
 const setup = () => { adb('install', '-r', victim); sh('mkdir -p /sdcard/com.riva.kurban/a /sdcard/KurbanUygulama'); sh('echo veri > /sdcard/com.riva.kurban/a/b.txt'); sh('echo foto > /sdcard/KurbanUygulama/c.txt'); };
 /** Sistem penceresindeki düğmeye basar. */
-const tap = id => until('düğme ' + id, () => { sh('uiautomator dump /sdcard/w.xml'); const m = sh('cat /sdcard/w.xml').match(new RegExp(`resource-id="android:id/${id}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`)); if (!m) return false; const b = m.slice(1).map(Number); sh(`input tap ${(b[0] + b[2]) / 2 | 0} ${(b[1] + b[3]) / 2 | 0}`); return true; });
+const tap = id => until('düğme ' + id, () => { sh('uiautomator dump /sdcard/w.xml'); const m = sh('cat /sdcard/w.xml').match(new RegExp(`resource-id="[a-z.]+:id/${id}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`)); if (!m) return false; const b = m.slice(1).map(Number); sh(`input tap ${(b[0] + b[2]) / 2 | 0} ${(b[1] + b[3]) / 2 | 0}`); return true; });
 try {
   adb('install', '-r', riva); setup();
   sh(`appops set ${PKG} GET_USAGE_STATS allow`); sh(`appops set --uid ${PKG} MANAGE_EXTERNAL_STORAGE allow`);
