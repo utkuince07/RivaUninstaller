@@ -23,12 +23,14 @@ namespace Riva
         {
             Text = "Riva Uninstaller " + typeof(MainForm).Assembly.GetName().Version.ToString(3);
             Icon = new Icon(new MemoryStream(Program.Resource("riva.ico")));
-            StartPosition = FormStartPosition.CenterScreen;
+            StartPosition = FormStartPosition.Manual;
             BackColor = web.DefaultBackgroundColor = Color.FromArgb(0x0D, 0x15, 0x18);
             float k; using (var g = CreateGraphics()) k = g.DpiX / 96f;
             var area = Screen.PrimaryScreen.WorkingArea;
             Size = new Size(Math.Min((int)(1320 * k), area.Width), Math.Min((int)(860 * k), area.Height));
             MinimumSize = new Size(Math.Min((int)(980 * k), area.Width), Math.Min((int)(620 * k), area.Height));
+            // CreateGraphics pencereyi erken oluşturduğu için otomatik ortalama eski boyuta göre yapılırdı
+            Location = new Point(area.Left + (area.Width - Width) / 2, area.Top + (area.Height - Height) / 2);
             Controls.Add(web);
             bridge = new Bridge(new Shell(this));
             timer.Tick += (s, e) => FlushLog();

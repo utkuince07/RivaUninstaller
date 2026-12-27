@@ -4,7 +4,7 @@ Windows 10 ve 11 için program kaldırıcı. Programı kaldırır, geride kalanl
 
 ![Genel bakış](docs/genel-bakis.png)
 
-**[İndir](https://github.com/utkuince07/rivauninstaller/releases/latest)** · Tek exe, kurulum yok. Beta sürümdür.
+**[İndir](https://github.com/utkuince07/rivauninstaller/releases)** · **[Siteyi aç](https://rivauninstaller.vercel.app)** · Tek exe, kurulum yok. Beta sürümdür.
 
 ## Ne yapar?
 
