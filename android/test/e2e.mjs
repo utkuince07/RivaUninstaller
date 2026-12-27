@@ -79,7 +79,8 @@ try {
   await js(`update(S.rels[0])`); ok('özeti tutmayan dosya kurulmaz', (await text('.sheet')).includes('doğrulanamadı') && sh(`dumpsys package ${PKG} | grep versionName`) === old);
   sha = createHash('sha256').update(apk).digest('hex'); await js(`rivaBack();check()`); await js(`update(S.rels[0]);1`); await wait(2500); shot('guncelleme-onayi'); await tap('button1');
   ok('9.0.0 kuruldu', await until('güncelleme', () => sh(`dumpsys package ${PKG} | grep versionName`).includes('9.0.0'))); srv.close();
-  sh(`am start -W -n ${PKG}/.MainActivity`); await wait(3000); shot('guncellendi'); ok('güncellenince açılıyor', sh('pidof ' + PKG) !== '');
+  await wait(3000); ok('güncellenince açılıyor', await until('yeniden açılış', () => { sh(`am start -n ${PKG}/.MainActivity`); return sh('dumpsys activity activities | grep -E "ResumedActivity"').includes(PKG); })); await wait(3000); shot('guncellendi');
+  ok('açık kalıyor', sh('pidof ' + PKG) !== '');
   ok('güncellemede çökme yok', !adb('logcat', '-d', '-s', 'AndroidRuntime:E').toString().includes(PKG));
 } catch (e) { bad++; console.log('FAIL', e.message); try { shot('hata'); console.log(adb('logcat', '-d', '-s', 'Riva:*', 'AndroidRuntime:E', 'chromium:*', 'PackageInstaller:*', 'InstallStart:*', 'ActivityTaskManager:W').toString()); console.log(await globalThis.js?.('JSON.stringify({p:S.perm,n:S.apps&&S.apps.length,u:Object.keys(S.use).length,s:[...document.querySelectorAll(".sheet,.toast")].map(e=>e.textContent)})')); sh('uiautomator dump /sdcard/w.xml'); console.log('EKRAN', [...sh('cat /sdcard/w.xml').matchAll(/ text="([^"]+)" resource-id="([^"]*)"/g)].map(m => m[1] + ' [' + m[2] + ']').join(' | ')); console.log(sh('dumpsys activity activities | grep -E "ResumedActivity|topResumed"')); } catch { } }
 console.log('HATA:', bad); process.exit(bad ? 1 : 0);
