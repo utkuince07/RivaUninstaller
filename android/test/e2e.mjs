@@ -1,10 +1,10 @@
 // Emülatörde uçtan uca deneme: örnek uygulamayı gerçekten kaldırır, kalıntısını karantinaya alır ve geri yükler.
-// Kullanım: node android/test/e2e.mjs riva.apk kurban.apk yeni.apk   (adb'ye bağlı emülatör; APK DENEME=1 ile derlenmiş olmalı)
+// Kullanım: node android/test/e2e.mjs riva.apk kurban.apk yeni.apk shizuku.apk   (adb'ye bağlı emülatör; APK DENEME=1 ile derlenmiş olmalı)
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-const [riva, victim, newer] = process.argv.slice(2), PKG = 'com.riva.uninstaller', V = 'com.riva.kurban';
+const [riva, victim, newer, shizuku] = process.argv.slice(2), PKG = 'com.riva.uninstaller', V = 'com.riva.kurban';
 const adb = (...a) => execFileSync('adb', a, { timeout: 90000, maxBuffer: 1 << 26 }), sh = c => adb('shell', c).toString().replace(/\r/g, '').trim();
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let bad = 0; const ok = (n, c) => { if (!c) bad++; console.log((c ? 'ok   ' : 'FAIL ') + n); };
@@ -51,6 +51,21 @@ try {
   sh('input keyevent 4'); await wait(800); ok('geri tuşu özete döner', await js('S.page') === 'home');
   ok('arayüzde hata yok', (await js('hatalar.join()')) === ''); ok('çökme yok', !adb('logcat', '-d', '-s', 'AndroidRuntime:E').toString().includes(PKG));
 
+  // ---- telefonla gelen uygulama: gerçek Shizuku ile kaldır ve geri getir
+  ok('Shizuku yokken anlaşılır', await js(`call('shizuku')`) === 'yok');
+  adb('install', '-g', shizuku); ok('Shizuku kapalıyken anlaşılır', await js(`call('shizuku')`) === 'kapali');
+  const base = sh('pm path moe.shizuku.privileged.api').split('\n')[0].replace('package:', '');
+  console.log(sh(`$(dirname ${base})/lib/x86_64/libshizuku.so --apk=${base} 2>&1`).split('\n').slice(-4).join(' / '));
+  ok('Shizuku çalışınca izin istenir', await until('Shizuku bağlantısı', () => js(`call('shizuku').then(s=>s==='izin')`)));
+  sh(`am start -W -n ${PKG}/.MainActivity`); await js(`window.r2=null;call('shizukuAllow').then(r=>window.r2=r);1`); await wait(2500); shot('shizuku-izni');
+  await until('Shizuku izin düğmesi', () => { sh('uiautomator dump /sdcard/w.xml'); const m = sh('cat /sdcard/w.xml').match(/ text="Allow all[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/); if (!m) return false; const b = m.slice(1).map(Number); sh(`input tap ${(b[0] + b[2]) / 2 | 0} ${(b[1] + b[3]) / 2 | 0}`); return true; });
+  ok('izin alındı', await until('izin', () => js('window.r2')) === 'hazir');
+  const sys = await js(`(S.apps.find(a=>a.sys&&!a.core&&!a.off&&/calculator|deskclock|youtube|calendar|maps|photos|music/.test(a.pkg))||{}).pkg`); console.log('sistem uygulaması:', sys); ok('uygun sistem uygulaması var', !!sys && has(sys));
+  ok('kritik uygulama Java tarafında da korunur', await js(`call('sysRemove',{pkg:'com.android.systemui'}).then(()=>false,e=>e.message.includes('gerekli'))`) && has('com.android.systemui'));
+  ok('sahte paket adı reddedilir', await js(`call('sysRemove',{pkg:'com.a;id'}).then(()=>false,()=>true)`));
+  await js(`sysRemove(S.apps.find(a=>a.pkg==='${sys}'));1`); await until('onay', async () => (await text('.sheet')).includes('tamamen kaldırılsın')); await js(`document.querySelector('.sheet .red').click();1`);
+  await until('sistem uygulaması sonucu', async () => (await text('.sheet')).includes('kaldırıldı')); shot('sistem-kaldirildi'); ok('sistem uygulaması kaldırıldı', !has(sys)); ok('geri getirme listesinde', await js(`S.gone.some(a=>a.pkg==='${sys}'&&a.title!==a.pkg)`));
+  await js(`rivaBack();sysRestore(S.gone[0]);1`); await until('geri getirme', () => js(`S.gone.length===0&&S.apps.some(a=>a.pkg==='${sys}')`)); ok('sistem uygulaması geri geldi', has(sys));
   // ---- uygulama içi güncelleme: sahte sürüm sunucusundan 9.0.0
   const apk = readFileSync(newer), old = sh(`dumpsys package ${PKG} | grep versionName`); let sha = '0'.repeat(64), hits = [];
   const srv = createServer((q, r) => { hits.push(q.url); if (q.url.endsWith('.apk')) return r.end(apk); r.end(JSON.stringify([{ tag_name: 'v9.0.0', published_at: '2027-01-01T00:00:00Z', body: '- Deneme notu', assets: [{ name: 'RivaUninstaller.apk', size: apk.length, digest: 'sha256:' + sha }] }, { tag_name: 'v2.1.0', assets: [{ name: 'RivaUninstaller.exe', size: 5, digest: 'sha256:' + sha }] }])); });

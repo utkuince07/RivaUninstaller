@@ -22,7 +22,7 @@ Windows ve Android için program kaldırıcı. Programı kaldırır, geride kala
 - Uygulamaları boyutuna, önbelleğine ve son kullanımına göre sıralar, disk haritasında gösterir.
 - Seçtiklerini sırayla kaldırır. Her birinde Android'in kendi onay penceresi açılır; root gerekmez.
 - Ortak depolamada kalan klasörleri bulur, karantinaya alır ve geri yükler. `Android/data` klasörlerini Android kendisi siler.
-- Telefonla gelen uygulamaları doğrudan silemez: devre dışı bırakma sayfasını açar veya bilgisayardan (adb) kaldırma komutunu gösterir.
+- Telefonla gelen uygulamaları [Shizuku](https://shizuku.rikka.app/) kuruluysa bilgisayarsız ve root'suz kaldırır, istersen geri getirir. Shizuku yoksa devre dışı bırakma sayfasını açar veya adb komutunu gösterir. Kritik sistem uygulamaları korunur.
 - Yeni sürümü haber verir, SHA-256 ile doğrular ve kurar.
 
 ## Bilmen gerekenler

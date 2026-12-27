@@ -24,6 +24,8 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.json.JSONArray;
@@ -37,6 +39,7 @@ public final class MainActivity extends Activity {
     private WebView web;
     private Apps apps;
     private JSONArray releases = new JSONArray();
+    private final Object removed = new Object();
     private long deleteId = -1;
     private String deletePkg;
 
@@ -103,7 +106,7 @@ public final class MainActivity extends Activity {
         private Object run(long id, String cmd, JSONObject a) throws Exception {
             String pkg = a.optString("pkg");
             switch (cmd) {
-                case "about": return new JSONObject().put("version", BuildInfo.VERSION).put("dark", dark());
+                case "about": return new JSONObject().put("version", BuildInfo.VERSION).put("dark", dark()).put("sdk", Build.VERSION.SDK_INT);
                 case "perms": return new JSONObject().put("usage", apps.usageAllowed()).put("files", files());
                 case "apps": return apps.list();
                 case "icons": return apps.icons(a.getJSONArray("pkgs"));
@@ -119,6 +122,30 @@ public final class MainActivity extends Activity {
                         } catch (ActivityNotFoundException e) { deleteId = -1; answer(id, null, "Bu telefonda kaldırma penceresi açılamadı"); }
                     });
                     return this;
+                case "shizuku": return Shell.state(MainActivity.this);
+                case "shizukuAllow": Shell.ask(); return Shell.state(MainActivity.this);
+                case "shizukuApp": {
+                    Intent i = getPackageManager().getLaunchIntentForPackage(Shell.APP);
+                    if (i != null) open(i); else open(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + Shell.APP)), new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + Shell.APP)));
+                    return true;
+                }
+                case "developer": open(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS), new Intent(Settings.ACTION_DEVICE_INFO_SETTINGS)); return true;
+                case "sysRemove":
+                    if (!apps.removable(pkg)) throw new IllegalArgumentException("Bu uygulama telefonun çalışması için gerekli olabilir, kaldırılmadı");
+                    synchronized (removed) { keepRemoved(pkg, true); }   // kaldırma yarıda kesilse bile geri getirilebilsin
+                    Shell.remove(MainActivity.this, pkg);
+                    if (apps.installed(pkg)) throw new IllegalStateException("Android uygulamayı kaldırmadı");
+                    return true;
+                case "sysRestore":
+                    Shell.restore(MainActivity.this, pkg);
+                    if (!apps.installed(pkg)) throw new IllegalStateException("Uygulama geri getirilemedi");
+                    synchronized (removed) { keepRemoved(pkg, false); }
+                    return true;
+                case "sysRemoved": {
+                    JSONArray out = new JSONArray();
+                    for (String p : getPreferences(MODE_PRIVATE).getStringSet("sistem", new HashSet<>())) if (!apps.installed(p)) out.put(new JSONObject().put("pkg", p).put("title", apps.label(p)));
+                    return out;
+                }
                 case "info": open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Apps.uri(pkg))); return true;
                 case "admin": open(new Intent().setComponent(new ComponentName("com.android.settings", "com.android.settings.DeviceAdminSettings")), new Intent(Settings.ACTION_SECURITY_SETTINGS)); return true;
                 case "allowUsage": open(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Apps.uri(getPackageName())), new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)); return true;
@@ -168,6 +195,12 @@ public final class MainActivity extends Activity {
                 case "save": getPreferences(MODE_PRIVATE).edit().putString("ayar", a.optString("text")).apply(); return true;
                 default: throw new IllegalArgumentException("Bilinmeyen istek: " + cmd);
             }
+        }
+
+        private void keepRemoved(String pkg, boolean add) {
+            Set<String> s = new HashSet<>(getPreferences(MODE_PRIVATE).getStringSet("sistem", new HashSet<>()));
+            if (add) s.add(pkg); else s.remove(pkg);
+            getPreferences(MODE_PRIVATE).edit().putStringSet("sistem", s).commit();
         }
 
         private Leftovers store() throws java.io.IOException {

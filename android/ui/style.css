@@ -34,3 +34,4 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}.page{flex:1;min-hei
 @media(min-width:700px){.in,.list{width:min(720px,100%);margin-inline:auto}.sheet{width:min(560px,100%);margin-inline:auto}.page>.in{flex:none}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
 .nogap .btn>*+*,.nogap .search>*+*,.nogap .chip+.chip,.nogap .li>*+*,.nogap .sh>*+*,.nogap .bulk>*+*,.nogap .sw>*+*{margin-left:10px}.nogap .in>*+*{margin-top:12px}.nogap .leg>*{margin-right:12px}
+.steps{padding-left:22px;display:grid;gap:8px}.steps li::marker{color:var(--acc);font-weight:700}

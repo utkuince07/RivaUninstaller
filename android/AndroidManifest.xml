@@ -12,6 +12,8 @@
     <!-- Yeni sürümü denetlemek ve kurmak için -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Telefonla gelen uygulamaları kaldırmak için; Shizuku kuruluysa ve kullanıcı izin verirse -->
+    <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
     <application android:label="Riva" android:icon="@mipmap/riva" android:theme="@style/Riva" android:allowBackup="false"
         android:requestLegacyExternalStorage="true" android:usesCleartextTraffic="false" android:supportsRtl="false">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
@@ -22,6 +24,9 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <meta-data android:name="moe.shizuku.client.V3_SUPPORT" android:value="true" />
+        <provider android:name="rikka.shizuku.ShizukuProvider" android:authorities="com.riva.uninstaller.shizuku" android:enabled="true" android:exported="true"
+            android:multiprocess="false" android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
         <receiver android:name=".Updater$Result" android:exported="false" />
     </application>
 </manifest>

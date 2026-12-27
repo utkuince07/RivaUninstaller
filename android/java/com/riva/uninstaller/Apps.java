@@ -67,8 +67,8 @@ final class Apps {
 
     private static boolean core(PackageInfo p, Set<String> critical) {
         String n = p.packageName, u = p.sharedUserId;
-        return critical.contains(n) || u != null && u.startsWith("android.uid.") || n.equals("android") || n.startsWith("com.google.android.gms") || n.equals("com.google.android.gsf")
-                || n.matches("(?i).*(systemui|settings|packageinstaller|permissioncontroller|webview|provider|networkstack|bluetooth|telephony|launcher|keyguard|overlay|mainline|modulemetadata|captiveportal|certinstaller|shell|ims|wifi|nfc).*");
+        return critical.contains(n) || (p.applicationInfo.flags & ApplicationInfo.FLAG_PERSISTENT) != 0 || u != null && u.startsWith("android.uid.") || n.equals("android") || n.startsWith("com.google.android.gms") || n.equals("com.google.android.gsf")
+                || n.matches("(?i).*(systemui|settings|packageinstaller|permissioncontroller|webview|provider|networkstack|bluetooth|telephony|launcher|keyguard|overlay|mainline|modulemetadata|captiveportal|certinstaller|shell|setupwizard|telecom|incallui|inputdevices|documentsui|externalstorage|systemmanager|securitycenter|securityadd|securitycore|finddevice|miui\\.(home|core|system|rom|cloudservice|guardprovider)|xiaomi\\.account|ims|wifi|nfc).*");
     }
 
     JSONArray list() throws JSONException {
@@ -86,6 +86,16 @@ final class Apps {
                     .put("installed", p.firstInstallTime).put("bytes", apk).put("sys", sys).put("core", sys && core(p, critical)).put("off", !i.enabled).put("admin", admins.contains(p.packageName)));
         }
         return out;
+    }
+
+    /** Telefonla gelmiş ve kaldırılması telefonu bozmayacak uygulama mı? Arayüze güvenilmez, burada yeniden bakılır. */
+    boolean removable(String pkg) {
+        try { PackageInfo p = pm.getPackageInfo(pkg, 0); return (p.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0 && !core(p, critical()); }
+        catch (PackageManager.NameNotFoundException e) { return false; }
+    }
+
+    String label(String pkg) {
+        try { return String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(pkg, PackageManager.MATCH_UNINSTALLED_PACKAGES))); } catch (PackageManager.NameNotFoundException e) { return pkg; }
     }
 
     /** {paket: {app, data, cache, last}}; kullanım erişimi gerekir. */
