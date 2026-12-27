@@ -1,0 +1,51 @@
+// Emülatörde uçtan uca deneme: örnek uygulamayı gerçekten kaldırır, kalıntısını karantinaya alır ve geri yükler.
+// Kullanım: node android/test/e2e.mjs riva.apk kurban.apk   (adb'ye bağlı emülatör; APK DENEME=1 ile derlenmiş olmalı)
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+const [riva, victim] = process.argv.slice(2), PKG = 'com.riva.uninstaller', V = 'com.riva.kurban';
+const adb = (...a) => execFileSync('adb', a, { timeout: 90000, maxBuffer: 1 << 26 }), sh = c => adb('shell', c).toString().replace(/\r/g, '').trim();
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let bad = 0; const ok = (n, c) => { if (!c) bad++; console.log((c ? 'ok   ' : 'FAIL ') + n); };
+const until = async (n, f, s = 40) => { for (let i = 0; i < s * 2; i++) { try { const r = await f(); if (r) return r; } catch { } await wait(500); } throw new Error('Süre doldu: ' + n); };
+mkdirSync('kanit-android', { recursive: true }); let shots = 0;
+const shot = n => writeFileSync(`kanit-android/${++shots}-${n}.png`, adb('exec-out', 'screencap', '-p'));
+const has = p => sh('pm list packages').split('\n').includes('package:' + p), dir = d => sh(`[ -d "${d}" ] && echo var || echo yok`) === 'var';
+const setup = () => { adb('install', '-r', victim); sh('mkdir -p /sdcard/com.riva.kurban/a /sdcard/KurbanUygulama'); sh('echo veri > /sdcard/com.riva.kurban/a/b.txt'); sh('echo foto > /sdcard/KurbanUygulama/c.txt'); };
+/** Sistem penceresindeki düğmeye basar. */
+const tap = id => until('düğme ' + id, () => { sh('uiautomator dump /sdcard/w.xml'); const m = sh('cat /sdcard/w.xml').match(new RegExp(`resource-id="android:id/${id}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`)); if (!m) return false; const b = m.slice(1).map(Number); sh(`input tap ${(b[0] + b[2]) / 2 | 0} ${(b[1] + b[3]) / 2 | 0}`); return true; });
+try {
+  adb('install', '-r', riva); setup();
+  sh(`appops set ${PKG} GET_USAGE_STATS allow`); sh(`appops set --uid ${PKG} MANAGE_EXTERNAL_STORAGE allow`);
+  sh(`am start -W -n ${PKG}/.MainActivity`);
+  const pid = await until('işlem', () => sh('pidof ' + PKG)); adb('forward', 'tcp:9333', 'localabstract:webview_devtools_remote_' + pid);
+  const page = await until('sayfa', async () => (await (await fetch('http://127.0.0.1:9333/json')).json()).find(p => p.url.includes('app.html')));
+  const ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise((a, b) => { ws.onopen = a; ws.onerror = b; });
+  let id = 0; const w = new Map(); ws.onmessage = e => { const m = JSON.parse(e.data); w.get(m.id)?.(m); };
+  const js = expression => new Promise((a, b) => { const n = ++id; w.set(n, m => m.result?.exceptionDetails ? b(new Error(JSON.stringify(m.result.exceptionDetails.exception?.description))) : a(m.result?.result?.value)); ws.send(JSON.stringify({ id: n, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } })); });
+  const text = s => js(`document.querySelector(${JSON.stringify(s)})?.textContent||''`);
+  console.log('WebView', await js('navigator.userAgent'), 'Android', sh('getprop ro.build.version.release'));
+  await until('uygulama listesi', () => js(`S.apps&&Object.keys(S.use).length>0`)); await wait(1500); shot('ozet');
+  ok('izinler görünüyor', await js('S.perm.usage&&S.perm.files'));
+  ok('örnek uygulama listede', await js(`S.apps.some(a=>a.pkg==='${V}'&&a.title==='Kurban Uygulama'&&!a.sys)`));
+  ok('boyut ölçüldü', await js(`(S.use['${V}']||{}).app>0`)); ok('depolama', await js('S.disk.total>S.disk.free&&S.disk.free>0'));
+  ok('simge geldi', await until('simge', () => js(`(S.icons['${V}']||'').startsWith('data:image/webp')`)));
+  ok('sistem arayüzü korunuyor', await js(`S.apps.find(a=>a.pkg==='com.android.systemui').core`));
+  ok('Riva kendini kaldırmaz', await js(`call('uninstall',{pkg:'${PKG}'}).then(()=>false,()=>true)`));
+  ok('DCIM karantinaya girmez', (await js(`call('quarantine',{paths:['/storage/emulated/0/DCIM'],label:''}).then(b=>b.length)`)) === 1 && dir('/sdcard/DCIM'));
+
+  await js(`window.r1=null;call('uninstall',{pkg:'${V}'}).then(r=>window.r1=r);1`); await wait(1500); shot('sistem-onayi'); await tap('button2');
+  ok('vazgeçince kaldırılmaz', await until('iptal', () => js('window.r1')) === 'cancel' && has(V));
+
+  await js(`go('apps');remove(S.apps.filter(a=>a.pkg==='${V}'));1`); await tap('button1');
+  await until('sonuç', async () => (await text('.sheet')).includes('Kurban Uygulama kaldırıldı')); await wait(500); shot('kaldirildi');
+  ok('gerçekten kaldırıldı', !has(V)); const s = await text('.sheet'); ok('iki kalıntı bulundu', s.includes('com.riva.kurban') && s.includes('KurbanUygulama'));
+  await js(`document.querySelector('.sheet .pri').click();1`); await until('karantina', () => js('S.kept.length===1'));
+  ok('yalnız işaretli olan taşındı', !dir('/sdcard/com.riva.kurban') && dir('/sdcard/KurbanUygulama'));
+  await js(`go('left');1`); await wait(1500); shot('karantina');
+  await js(`kact('restore',S.kept[0]);1`); await until('geri yükleme', () => js('S.kept.length===0')); ok('geri yüklendi', sh('cat /sdcard/com.riva.kurban/a/b.txt') === 'veri');
+  await js(`call('quarantine',{paths:['/storage/emulated/0/com.riva.kurban'],label:'x'})`); await js(`call('kept').then(k=>call('purge',{item:k[0].id}))`); ok('kalıcı silindi', sh('ls /sdcard/RivaKarantina') === '');
+  const up = await js(`call('updates').then(r=>'sürüm '+r.length,e=>'hata '+e.message)`); console.log('güncelleme denetimi:', up); ok('güncelleme yanıtı', /^sürüm|GitHub yanıtı: (403|429)/.test(up.replace('hata ', '')));
+  sh('input keyevent 4'); await wait(800); ok('geri tuşu özete döner', await js('S.page') === 'home');
+  ok('çökme yok', !adb('logcat', '-d', '-s', 'AndroidRuntime:E').toString().includes(PKG));
+} catch (e) { bad++; console.log('FAIL', e.message); try { shot('hata'); console.log(adb('logcat', '-d', '-t', '150', '-s', 'Riva:*', 'AndroidRuntime:E', 'chromium:*').toString()); } catch { } }
+console.log('HATA:', bad); process.exit(bad ? 1 : 0);

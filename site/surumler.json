@@ -1,4 +1,7 @@
 [
+ {"surum": "2.2.0", "tarih": "2026-12-28", "notlar": [
+  "Android sürümü çıktı: disk haritası, toplu kaldırma, kalıntı klasörleri ve karantina telefonda da var",
+  "Windows sürümünde değişiklik yok, numara iki platformda aynı kalsın diye yükseldi"]},
  {"surum": "2.1.0", "tarih": "2026-12-27", "notlar": [
   "Program kendini güncelliyor: yeni sürüm çıkınca haber verir, tek düğmeyle indirir, doğrular ve yeniden açılır",
   "Yeni Güncelleme sayfası: sürüm notları, elle denetleme ve haber vermeyi kapatma",

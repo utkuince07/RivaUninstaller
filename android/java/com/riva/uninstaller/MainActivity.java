@@ -1,0 +1,192 @@
+package com.riva.uninstaller;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.ComponentName;
+import android.content.Intent;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
+import android.content.res.Configuration;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.os.storage.StorageManager;
+import android.provider.Settings;
+import android.util.Log;
+import android.view.View;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/** Gömülü arayüzü gösterir ve isteklerini karşılar. İstek {id, cmd, args}; yanıt {id, ok, data|error}. */
+public final class MainActivity extends Activity {
+    private static final int DELETE = 1, FILES = 2;
+    private final ExecutorService work = Executors.newFixedThreadPool(3), net = Executors.newSingleThreadExecutor();
+    private WebView web;
+    private Apps apps;
+    private JSONArray releases = new JSONArray();
+    private long deleteId = -1;
+    private String deletePkg;
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        apps = new Apps(this);
+        Updater.ui = this;
+        if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
+        web = new WebView(this);
+        web.setBackgroundColor(Color.rgb(5, 59, 52));
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true); s.setTextZoom(100); s.setAllowContentAccess(false);
+        web.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return true; }   // yalnızca gömülü sayfa
+        });
+        web.addJavascriptInterface(new Bridge(), "Android");
+        web.loadUrl("file:///android_asset/app.html");
+        setContentView(web);
+    }
+
+    @Override protected void onDestroy() { if (Updater.ui == this) Updater.ui = null; work.shutdown(); net.shutdown(); web.destroy(); super.onDestroy(); }
+    @Override protected void onResume() { super.onResume(); event("resume", null); }
+    @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); event("system", dark()); }
+    @Override public void onBackPressed() { web.evaluateJavascript("rivaBack()", r -> { if (!"true".equals(r)) finish(); }); }
+
+    private boolean dark() { return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES; }
+
+    private void send(JSONObject o) {
+        String js = "rivaMsg(" + o.toString().replace("\u2028", "\\u2028").replace("\u2029", "\\u2029") + ")";
+        runOnUiThread(() -> { if (!isDestroyed()) web.evaluateJavascript(js, null); });
+    }
+
+    void event(String name, Object data) { try { send(new JSONObject().put("event", name).put("data", data == null ? JSONObject.NULL : data)); } catch (JSONException e) { throw new IllegalStateException(e); } }
+
+    private void answer(long id, Object data, String error) {
+        try { send(new JSONObject().put("id", id).put("ok", error == null).put(error == null ? "data" : "error", error == null ? data == null ? JSONObject.NULL : data : error)); }
+        catch (JSONException e) { throw new IllegalStateException(e); }
+    }
+
+    private boolean files() {
+        return Build.VERSION.SDK_INT >= 30 ? Environment.isExternalStorageManager() : checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void open(Intent... tries) {
+        runOnUiThread(() -> {
+            for (Intent i : tries) try { startActivity(i); return; } catch (ActivityNotFoundException | SecurityException e) { Log.w("Riva", "açılamadı: " + i); }
+        });
+    }
+
+    private final class Bridge {
+        @JavascriptInterface public void post(String json) {
+            try {
+                JSONObject m = new JSONObject(json), a = m.has("args") ? m.getJSONObject("args") : new JSONObject();
+                long id = m.getLong("id"); String cmd = m.getString("cmd");
+                (cmd.startsWith("update") ? net : work).execute(() -> {
+                    try { Object r = run(id, cmd, a); if (r != this) answer(id, r, null); }
+                    catch (Exception e) { Log.w("Riva", cmd, e); answer(id, null, e.getMessage() == null ? e.toString() : e.getMessage()); }
+                });
+            } catch (JSONException e) { Log.w("Riva", e); }
+        }
+
+        /** this dönerse yanıt sonra verilir. */
+        private Object run(long id, String cmd, JSONObject a) throws Exception {
+            String pkg = a.optString("pkg");
+            switch (cmd) {
+                case "about": return new JSONObject().put("version", BuildInfo.VERSION).put("dark", dark());
+                case "perms": return new JSONObject().put("usage", apps.usageAllowed()).put("files", files());
+                case "apps": return apps.list();
+                case "icons": return apps.icons(a.getJSONArray("pkgs"));
+                case "usage": return apps.usage();
+                case "disk": return apps.disk();
+                case "uninstall":
+                    if (pkg.equals(getPackageName())) throw new IllegalArgumentException("Riva kendini kaldıramaz");
+                    runOnUiThread(() -> {
+                        if (deleteId >= 0) { answer(id, null, "Önce açık olan kaldırma penceresini bitir"); return; }
+                        try {
+                            deleteId = id; deletePkg = pkg;
+                            startActivityForResult(new Intent(Intent.ACTION_DELETE, Apps.uri(pkg)).putExtra(Intent.EXTRA_RETURN_RESULT, true), DELETE);
+                        } catch (ActivityNotFoundException e) { deleteId = -1; answer(id, null, "Bu telefonda kaldırma penceresi açılamadı"); }
+                    });
+                    return this;
+                case "info": open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Apps.uri(pkg))); return true;
+                case "admin": open(new Intent().setComponent(new ComponentName("com.android.settings", "com.android.settings.DeviceAdminSettings")), new Intent(Settings.ACTION_SECURITY_SETTINGS)); return true;
+                case "allowUsage": open(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Apps.uri(getPackageName())), new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)); return true;
+                case "allowFiles":
+                    if (Build.VERSION.SDK_INT >= 30) open(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Apps.uri(getPackageName())), new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
+                    else runOnUiThread(() -> requestPermissions(new String[] { Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE }, FILES));
+                    return true;
+                case "clearCache":
+                    if (Build.VERSION.SDK_INT < 30 || !files()) throw new IllegalStateException("Bunun için Android 11 ve dosya erişimi gerekir");
+                    runOnUiThread(() -> { try { startActivityForResult(new Intent(StorageManager.ACTION_CLEAR_APP_CACHE), FILES); } catch (ActivityNotFoundException e) { event("toast", "Bu telefon toplu temizlemeyi desteklemiyor."); } });
+                    return true;
+                case "leftovers": {
+                    JSONArray out = new JSONArray();
+                    for (Leftovers.Item i : store().find(pkg, a.optString("label"), apps.names(false), apps.names(true)))
+                        out.put(new JSONObject().put("path", i.path).put("reason", i.reason).put("bytes", i.bytes).put("files", i.files).put("on", i.selected));
+                    return out;
+                }
+                case "quarantine": {
+                    JSONArray p = a.getJSONArray("paths"), bad = new JSONArray();
+                    for (int k = 0; k < p.length(); k++) try { store().quarantine(p.getString(k), a.optString("label")); } catch (java.io.IOException e) { bad.put(e.getMessage()); }
+                    return bad;
+                }
+                case "kept": {
+                    JSONArray out = new JSONArray();
+                    if (files()) for (Leftovers.Kept k : store().kept()) out.put(new JSONObject().put("id", k.id).put("original", k.original).put("label", k.label).put("date", k.date).put("bytes", k.bytes));
+                    return out;
+                }
+                case "restore": store().restore(a.getString("item")); return true;
+                case "purge": store().purge(a.getString("item")); return true;
+                case "updates": releases = Updater.fetch(BuildInfo.VERSION); return releases;
+                case "update":
+                    if (releases.length() == 0 || !releases.getJSONObject(0).getBoolean("newer")) throw new IllegalStateException("Kurulacak yeni sürüm yok");
+                    if (!getPackageManager().canRequestPackageInstalls()) { open(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Apps.uri(getPackageName()))); return "izin"; }
+                    Updater.install(MainActivity.this, releases.getJSONObject(0), p -> event("progress", p));
+                    return "kuruluyor";
+                case "site": open(new Intent(Intent.ACTION_VIEW, Uri.parse("https://rivauninstaller.vercel.app/"))); return true;
+                case "copy": runOnUiThread(() -> ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("Riva", a.optString("text")))); return true;
+                case "bars":
+                    runOnUiThread(() -> {
+                        boolean light = a.optBoolean("light");
+                        getWindow().setStatusBarColor(Color.parseColor(a.optString("top"))); getWindow().setNavigationBarColor(Color.parseColor(a.optString("bottom")));
+                        int f = Build.VERSION.SDK_INT >= 26 && light ? View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR : 0;
+                        getWindow().getDecorView().setSystemUiVisibility(f);
+                    });
+                    return true;
+                case "load": return getPreferences(MODE_PRIVATE).getString("ayar", "");
+                case "save": getPreferences(MODE_PRIVATE).edit().putString("ayar", a.optString("text")).apply(); return true;
+                default: throw new IllegalArgumentException("Bilinmeyen istek: " + cmd);
+            }
+        }
+
+        private Leftovers store() throws java.io.IOException {
+            if (!files()) throw new java.io.IOException("Dosya erişimi kapalı");
+            return new Leftovers(Environment.getExternalStorageDirectory());
+        }
+    }
+
+    @Override protected void onActivityResult(int q, int result, Intent d) {
+        if (q == FILES) { event("resume", null); return; }
+        if (q != DELETE || deleteId < 0) return;
+        long id = deleteId; String pkg = deletePkg; deleteId = -1;
+        // Pencerenin yanıtına değil, uygulamanın gerçekten gidip gitmediğine bakılır
+        work.execute(() -> {
+            boolean gone = false;
+            for (int i = 0; i < (result == RESULT_CANCELED ? 2 : 20) && !(gone = !apps.installed(pkg)); i++) try { Thread.sleep(250); } catch (InterruptedException e) { break; }
+            answer(id, gone ? "gone" : result == RESULT_CANCELED ? "cancel" : "fail", null);
+        });
+    }
+
+    @Override public void onRequestPermissionsResult(int q, String[] p, int[] r) { event("resume", null); }
+}

@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# RivaUninstaller.apk üretir (Gradle'sız). Gerekenler: JDK 17+, curl, unzip, zip.
+# İmza: ANDROID_KEYSTORE + ANDROID_KEYSTORE_PASS. Güncellemelerin kurulabilmesi için hep AYNI anahtar kullanılmalıdır.
+# DENEME=1: geçici anahtarla imzalar ve hata ayıklamayı açar (emülatör denemesi için, yayımlanmaz).
+set -euo pipefail
+cd "$(dirname "$0")"; ROOT=$PWD; OUT=$ROOT/out; SDK=${RIVA_SDK:-$HOME/.riva-android}
+BT=$SDK/build-tools; JAR=$SDK/platform/android.jar
+VERSION=${APP_VERSION:-$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' ../RivaUninstaller.csproj)}
+IFS=. read -r A B C <<< "$VERSION"; CODE=$((A * 1000000 + B * 1000 + C))
+if [ ! -x "$BT/aapt2" ] || [ ! -f "$JAR" ]; then
+  mkdir -p "$SDK"; T=$(mktemp -d)
+  for z in build-tools_r35.0.1_linux platform-34-ext7_r03; do curl -fsSL --retry 3 -o "$T/$z.zip" "https://dl.google.com/android/repository/$z.zip"; unzip -q "$T/$z.zip" -d "$T"; done
+  rm -rf "${SDK:?}/build-tools" "${SDK:?}/platform"; mv "$T/android-15" "$BT"; mv "$T/android-34" "$SDK/platform"; rm -rf "${T:?}"
+fi
+rm -rf "${ROOT:?}/out"; mkdir -p "$OUT/classes" "$OUT/gen"
+DBG=(); [ "${DENEME:-0}" = 1 ] && DBG=(--debug-mode)
+"$BT/aapt2" compile --dir res -o "$OUT/res.zip"
+"$BT/aapt2" link "${DBG[@]}" -o "$OUT/app.apk" -I "$JAR" --manifest AndroidManifest.xml -A assets "$OUT/res.zip" --min-sdk-version 26 --target-sdk-version 34 --version-code "$CODE" --version-name "$VERSION"
+echo "package com.riva.uninstaller; final class BuildInfo { static final String VERSION = \"$VERSION\"; }" > "$OUT/gen/BuildInfo.java"
+javac -nowarn -Xlint:-options -encoding UTF-8 -source 8 -target 8 -bootclasspath "$JAR" -classpath "$BT/core-lambda-stubs.jar" -d "$OUT/classes" $(find java "$OUT/gen" -name '*.java')
+"$BT/d8" --release --min-api 26 --lib "$JAR" --output "$OUT" $(find "$OUT/classes" -name '*.class')
+(cd "$OUT" && zip -q app.apk classes.dex)
+"$BT/zipalign" -f -p 4 "$OUT/app.apk" "$OUT/aligned.apk"
+if [ "${DENEME:-0}" = 1 ]; then
+  ANDROID_KEYSTORE=$OUT/deneme.keystore; ANDROID_KEYSTORE_PASS=deneme123
+  keytool -genkeypair -keystore "$ANDROID_KEYSTORE" -storepass deneme123 -alias riva -keyalg RSA -keysize 2048 -validity 100 -dname CN=Deneme 2>/dev/null
+fi
+: "${ANDROID_KEYSTORE:?imza dosyası}" "${ANDROID_KEYSTORE_PASS:?imza parolası}"; export ANDROID_KEYSTORE_PASS
+"$BT/apksigner" sign --ks "$ANDROID_KEYSTORE" --ks-pass env:ANDROID_KEYSTORE_PASS --ks-key-alias riva --out "$OUT/RivaUninstaller.apk" "$OUT/aligned.apk"
+"$BT/apksigner" verify "$OUT/RivaUninstaller.apk"; rm -f "${OUT:?}/RivaUninstaller.apk.idsig"
+echo "Hazır: $OUT/RivaUninstaller.apk ($VERSION, $CODE)"
