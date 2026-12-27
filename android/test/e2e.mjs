@@ -55,8 +55,12 @@ try {
   ok('Shizuku yokken anlaşılır', await js(`call('shizuku')`) === 'yok');
   adb('install', '-g', shizuku); ok('Shizuku kapalıyken anlaşılır', await js(`call('shizuku')`) === 'kapali');
   sh('monkey -p moe.shizuku.privileged.api -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; true'); await wait(4000);   // başlatma betiğini uygulama yazar
-  const lib = sh('dumpsys package moe.shizuku.privileged.api | grep legacyNativeLibraryDir').split('\n')[0].trim().replace('legacyNativeLibraryDir=', ''), run = c => { const o = sh(`(${c}) 2>&1; echo "çıkış $?"`); console.log('Shizuku:', o.split('\n').slice(-8).join(' / ')); return sh('pidof shizuku_server; true') !== ''; };
-  if (!run('sh /sdcard/Android/data/moe.shizuku.privileged.api/start.sh')) { await wait(3000); if (!sh('pidof shizuku_server; true')) { console.log(sh(`ls -R ${lib} 2>&1; true`)); run(`${lib}/x86_64/libshizuku.so --apk=${sh('pm path moe.shizuku.privileged.api').split('\n')[0].replace('package:', '')}`); } }
+  const run = c => console.log('Shizuku:', sh(`(${c}) 2>&1; echo "çıkış $?"`).split('\n').slice(-4).join(' / ')), up = () => sh('pidof shizuku_server; true') !== '';
+  run('sh /sdcard/Android/data/moe.shizuku.privileged.api/start.sh'); await wait(3000);
+  if (!up()) {   // Android 11 emülatörü bu klasörü adb'ye kapatır: başlatıcıyı APK'dan al
+    writeFileSync('shizuku_starter', execFileSync('unzip', ['-p', shizuku, 'lib/x86_64/libshizuku.so'], { maxBuffer: 1 << 26 })); adb('push', 'shizuku_starter', '/data/local/tmp/shizuku_starter');
+    run(`chmod 700 /data/local/tmp/shizuku_starter && /data/local/tmp/shizuku_starter --apk=${sh('pm path moe.shizuku.privileged.api').split('\n')[0].replace('package:', '')}`);
+  }
   ok('Shizuku çalışınca izin istenir', await until('Shizuku bağlantısı', () => js(`call('shizuku').then(s=>s==='izin')`)));
   sh(`am start -W -n ${PKG}/.MainActivity`); await js(`window.r2=null;call('shizukuAllow').then(r=>window.r2=r);1`); await wait(2500); shot('shizuku-izni');
   await until('Shizuku izin düğmesi', () => { sh('uiautomator dump /sdcard/w.xml'); const m = sh('cat /sdcard/w.xml').match(/ text="Allow all[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/); if (!m) return false; const b = m.slice(1).map(Number); sh(`input tap ${(b[0] + b[2]) / 2 | 0} ${(b[1] + b[3]) / 2 | 0}`); return true; });
