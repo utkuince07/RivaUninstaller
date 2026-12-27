@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net462</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <LangVersion>9</LangVersion>
+    <RootNamespace>Riva</RootNamespace>
+    <AssemblyName>RivaUninstaller</AssemblyName>
+    <Product>Riva Uninstaller</Product>
+    <AssemblyTitle>Riva Uninstaller</AssemblyTitle>
+    <Version>2.0.1</Version>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <DebugType>none</DebugType>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>riva.ico</ApplicationIcon>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs;MainForm.cs;Bridge.cs;Engine.cs;Native.cs"/>
+    <EmbeddedResource Include="Motor.psm1;ui/ui.html;riva.ico" LogicalName="%(Filename)%(Extension)"/>
+    <Reference Include="System.Windows.Forms;System.Drawing;System.Web.Extensions"/>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all"/>
+    <PackageReference Include="Microsoft.PowerShell.5.ReferenceAssemblies" Version="1.1.0" ExcludeAssets="runtime" PrivateAssets="all"/>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2592.51" ExcludeAssets="all" GeneratePathProperty="true"/>
+  </ItemGroup>
+  <!-- WebView2 kitaplıkları exe'nin içine gömülür -->
+  <ItemGroup>
+    <Reference Include="$(NuGetPackageRoot)microsoft.web.webview2/1.0.2592.51/lib/net462/Microsoft.Web.WebView2.Core.dll" Private="false"/>
+    <Reference Include="$(NuGetPackageRoot)microsoft.web.webview2/1.0.2592.51/lib/net462/Microsoft.Web.WebView2.WinForms.dll" Private="false"/>
+    <EmbeddedResource Include="$(NuGetPackageRoot)microsoft.web.webview2/1.0.2592.51/lib/net462/Microsoft.Web.WebView2.Core.dll" LogicalName="Microsoft.Web.WebView2.Core.dll"/>
+    <EmbeddedResource Include="$(NuGetPackageRoot)microsoft.web.webview2/1.0.2592.51/lib/net462/Microsoft.Web.WebView2.WinForms.dll" LogicalName="Microsoft.Web.WebView2.WinForms.dll"/>
+    <EmbeddedResource Include="$(NuGetPackageRoot)microsoft.web.webview2/1.0.2592.51/runtimes/win-x64/native/WebView2Loader.dll" LogicalName="loader-x64"/>
+    <EmbeddedResource Include="$(NuGetPackageRoot)microsoft.web.webview2/1.0.2592.51/runtimes/win-x86/native/WebView2Loader.dll" LogicalName="loader-x86"/>
+    <EmbeddedResource Include="$(NuGetPackageRoot)microsoft.web.webview2/1.0.2592.51/runtimes/win-arm64/native/WebView2Loader.dll" LogicalName="loader-arm64"/>
+  </ItemGroup>
+</Project>

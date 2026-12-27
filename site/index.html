@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Riva Uninstaller: Windows için program kaldırıcı</title>
+<meta name="description" content="Programı kaldırır, geride kalanları bulur ve karantinaya alır. Windows 10 ve 11 için tek exe, kurulum yok.">
+<meta property="og:title" content="Riva Uninstaller"><meta property="og:description" content="Programı kaldırır, geride kalanları bulur ve karantinaya alır."><meta property="og:type" content="website">
+<meta name="theme-color" content="#0D1518"><link rel="icon" href="/riva.png">
+<style>
+@font-face{font-family:Bricolage;font-weight:200 800;font-display:swap;src:url(/fonts/bricolage-grotesque-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02DC,U+2000-206F,U+2122}
+@font-face{font-family:Bricolage;font-weight:200 800;font-display:swap;src:url(/fonts/bricolage-grotesque-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F}
+@font-face{font-family:Figtree;font-weight:300 900;font-display:swap;src:url(/fonts/figtree-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02DC,U+2000-206F,U+2122}
+@font-face{font-family:Figtree;font-weight:300 900;font-display:swap;src:url(/fonts/figtree-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F}
+:root{color-scheme:dark;--bg:#0D1518;--card:#142024;--line:#26383E;--ink:#E9F1F1;--dim:#9DB0B4;--acc:#4AD0BA;--on:#04211C}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{font:17px/1.6 Figtree,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.w{width:min(1180px,100% - 40px);margin-inline:auto}
+h1,h2{font-family:Bricolage,sans-serif;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
+h1{font-size:clamp(42px,7.4vw,92px);font-weight:700;max-width:12ch}
+h2{font-size:clamp(30px,4vw,48px);font-weight:680}
+h3{font-size:19px;font-weight:640;line-height:1.3}
+p{max-width:62ch;text-wrap:pretty}.dim{color:var(--dim)}
+a{color:inherit;text-underline-offset:4px}:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px}
+header{display:flex;align-items:center;gap:26px;padding:22px 0}header b{font:700 24px Bricolage;letter-spacing:-.03em;margin-right:auto;display:flex;gap:11px;align-items:center}header img{width:34px;height:34px}
+header a{text-decoration:none;color:var(--dim);font-weight:540}header a:hover{color:var(--ink)}
+.hero{padding:clamp(40px,8vw,96px) 0 clamp(40px,6vw,72px);display:grid;grid-template-columns:1.5fr 1fr;gap:32px 64px;align-items:end}
+.hero p{font-size:20px;color:var(--dim)}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 14px}
+.b{display:inline-block;padding:14px 24px;border-radius:12px;font-weight:650;text-decoration:none;background:var(--card);transition:filter .15s}.b:hover{filter:brightness(1.12)}.b.p{background:var(--acc);color:var(--on)}
+.hero .s,.s{font-size:15px;color:var(--dim)}
+.demo{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.demo iframe{display:block;width:100%;height:min(760px,84vh);border:0}.demo img{display:none;width:100%;height:auto}
+.cap{padding:16px 0 0;font-size:15px;color:var(--dim)}
+section{padding:clamp(72px,11vw,140px) 0 0}
+.steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:44px;counter-reset:s}
+.steps li{counter-increment:s;border-top:3px solid var(--acc);padding:22px 32px 0 0}.steps li::before{content:counter(s);font:700 34px Bricolage;color:var(--acc);display:block;line-height:1;margin-bottom:16px}
+.steps p,.list dd,details p{color:var(--dim);margin-top:8px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:40px 72px;align-items:start}
+.list{display:grid}.list div{padding:22px 0;border-top:1px solid var(--line)}.list dt{font-size:19px;font-weight:640}.list dd{margin-left:0}
+.safe{background:var(--card);border-radius:22px;padding:clamp(28px,5vw,64px)}
+.safe ul{padding:0;list-style:none;display:grid;gap:14px}.safe li{padding-left:28px;position:relative}.safe li::before{content:"";position:absolute;left:0;top:.5em;width:12px;height:12px;border-radius:4px;background:var(--acc)}
+details{border-top:1px solid var(--line);padding:20px 0}summary{cursor:pointer;font-weight:640;font-size:19px}summary::marker{color:var(--acc)}
+.end{padding-bottom:clamp(72px,10vw,120px)}
+footer{border-top:1px solid var(--line);padding:28px 0 44px;font-size:15px;color:var(--dim);display:flex;gap:10px 28px;flex-wrap:wrap}footer span{flex:1 1 320px}
+@media(max-width:900px){.hero,.two,.steps{grid-template-columns:1fr}.steps{gap:36px}.demo iframe{display:none}.demo img{display:block}.live{display:none}header a:not(:last-child){display:none}}
+@media(min-width:901px){.still{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<div class="w">
+<header><b><img src="/riva.png" alt="">Riva</b><a href="#nasil">Nasıl çalışır?</a><a href="#sorular">Sorular</a><a href="https://github.com/utkuince07/rivauninstaller">GitHub</a></header>
+<main>
+<div class="hero"><h1>Kaldırdığın program gerçekten gitsin.</h1>
+<div><p>Riva programı kaldırır, geride bıraktığı klasörleri ve kayıtları bulur, sen onaylayınca karantinaya alır. Bir şey bozulursa geri yüklersin.</p>
+<div class="go"><a class="b p" href="https://github.com/utkuince07/rivauninstaller/releases/latest">Windows için indir</a><a class="b" href="https://github.com/utkuince07/rivauninstaller">Kaynak kodu gör</a></div>
+<p class="s">Ücretsiz beta. Windows 10 ve 11, 1,4 MB, kurulum yok.</p></div></div>
+
+<div class="demo"><iframe src="/deneme" title="Riva Uninstaller canlı deneme" loading="lazy"></iframe><img src="/ekran.png" width="1304" height="820" alt="Riva genel bakış ekranı: programların disk haritası ve öneriler" loading="lazy"></div>
+<p class="cap live">Bu, programın gerçek arayüzü. Örnek verilerle çalışıyor, bilgisayarına dokunmuyor. Bir kutuya tıkla ya da Ctrl+K'ye bas.</p><p class="cap still">Örnek verilerle genel bakış ekranı. Bilgisayardan girersen canlı deneyebilirsin.</p>
+
+<section id="nasil"><h2>Üç adımda kaldırır</h2>
+<ol class="steps"><li><h3>Programın kaldırıcısı çalışır</h3><p>İstersen önce Windows geri yükleme noktası oluşturulur. Oluşturulamazsa Riva durur ve hiçbir şey silmez.</p></li>
+<li><h3>Kalıntılar aranır</h3><p>Klasörler, kayıt anahtarları, hizmetler, görevler ve kısayollar listelenir. Neyin gideceğini sen seçersin.</p></li>
+<li><h3>Seçtiklerin karantinaya girer</h3><p>Silinmek yerine saklanır. Tek tıkla geri yükler ya da kalıcı silip yer açarsın.</p></li></ol></section>
+
+<section class="two"><h2>Kaldırmaktan fazlası</h2>
+<dl class="list"><div><dt>Disk haritası</dt><dd>Hangi programın ne kadar yer kapladığını ve ne zamandır açılmadığını tek bakışta görürsün.</dd></div>
+<div><dt>Microsoft uygulamaları</dt><dd>Edge, Copilot, OneDrive, Teams, Xbox ve diğerlerini kaldırır, geri gelmelerini engellemeye çalışır.</dd></div>
+<div><dt>Zorla kaldırma</dt><dd>Kaldırıcısı bozuk programı klasöründen bulur. Nişanı bir pencereye sürükleyip hangi programa ait olduğunu da öğrenebilirsin.</dd></div>
+<div><dt>Başlangıç ve temizlik</dt><dd>Windows açılırken çalışanları kapatır, geçici dosyaları ve çökme kayıtlarını siler.</dd></div></dl></section>
+
+<section><div class="safe two"><h2>Silmeden önce düşünür</h2>
+<ul><li>Windows, Belgeler ve Masaüstü klasörlerinin silinmesini engeller.</li><li>Başka bir programın da kullandığı klasörü listeye almaz.</li><li>Kişisel ayar veya veri içerebilecek kalıntılar işaretsiz gelir.</li><li>Sildiği kayıt anahtarlarını önce yedekler.</li><li>Deneme modunda ne yapacağını gösterir, hiçbir şey silmez.</li></ul></div></section>
+
+<section id="sorular" class="two end"><h2>Sorular</h2><div>
+<details><summary>Windows neden uyarı gösteriyor?</summary><p>Riva henüz dijital olarak imzalı değil, SmartScreen bu yüzden uyarabilir. Kaynak kodunu GitHub'da inceleyebilir, exe'yi kendin de derleyebilirsin.</p></details>
+<details><summary>Her şeyi geri alabilir miyim?</summary><p>Hayır. Karantina yalnızca Riva'nın bulduğu kalıntıları saklar. Programın kendi kaldırıcısının sildikleri, Microsoft uygulamaları ve temizlenen geçici dosyalar oraya girmez.</p></details>
+<details><summary>Edge'i silersem Riva çalışır mı?</summary><p>Evet. Riva, Edge'den ayrı bir bileşen olan WebView2'yi kullanır ve onu silmez. Edge'i kaldırmadan önce başka bir tarayıcı kurman gerekir.</p></details>
+<details><summary>Neden yönetici izni istiyor?</summary><p>Tüm kullanıcılar için kurulmuş programları, hizmetleri ve sistem kayıtlarını kaldırmak için Windows bu izni şart koşar.</p></details></div></section>
+</main>
+<footer><span>Riva Uninstaller bağımsız bir projedir, Microsoft ile bağlantılı değildir. Program adları sahiplerine aittir.</span><a href="https://github.com/utkuince07/rivauninstaller/issues">Hata bildir</a></footer>
+</div></body></html>

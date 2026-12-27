@@ -1,0 +1,62 @@
+name: Windows
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Derle
+        run: dotnet build RivaUninstaller.csproj -c Release -o out
+      - name: Aç ve ekran görüntüsü al
+        shell: powershell
+        run: |
+          $p = Start-Process out\RivaUninstaller.exe -PassThru
+          Start-Sleep 45
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $img = New-Object Drawing.Bitmap $b.Width, $b.Height
+          [Drawing.Graphics]::FromImage($img).CopyFromScreen(0, 0, 0, 0, $img.Size)
+          New-Item -ItemType Directory kanit | Out-Null
+          $img.Save("$PWD\kanit\ekran.png")
+          Copy-Item "$env:ProgramData\RivaUninstaller\gunluk-*.txt" kanit -ErrorAction SilentlyContinue
+          Get-Content kanit\gunluk-*.txt -ErrorAction SilentlyContinue
+          $p.Refresh()
+          if ($p.HasExited) { throw "Program kapandı, kod $($p.ExitCode)" }
+          Write-Host "Pencere: $($p.MainWindowTitle)"
+          if (-not (Test-Path "$env:LOCALAPPDATA\RivaUninstaller\Arayuz\EBWebView")) { throw 'Arayüz başlamadı' }
+          if (Select-String -Path kanit\gunluk-*.txt -Pattern 'Exception' -Quiet -ErrorAction SilentlyContinue) { throw 'Günlükte hata var' }
+          Stop-Process -Id $p.Id -Force
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kanit
+          path: kanit
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RivaUninstaller
+          path: out/RivaUninstaller.exe
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: RivaUninstaller
+      - name: Yayımla
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          sha256sum RivaUninstaller.exe > SHA256.txt
+          gh release create "$TAG" RivaUninstaller.exe SHA256.txt --repo "$GITHUB_REPOSITORY" --title "Riva Uninstaller $TAG" --generate-notes

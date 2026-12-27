@@ -1,0 +1,119 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.IO;
+using System.Security.AccessControl;
+using System.Security.Principal;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
+
+namespace Riva
+{
+    /// <summary>Gömülü arayüzü gösteren pencere. Bütün işler Bridge üzerinden yapılır.</summary>
+    sealed class MainForm : Form
+    {
+        readonly WebView2 web = new WebView2 { Dock = DockStyle.Fill };
+        readonly Bridge bridge;
+        readonly Timer timer = new Timer { Interval = 120 };
+
+        public MainForm()
+        {
+            Text = "Riva Uninstaller " + typeof(MainForm).Assembly.GetName().Version.ToString(3);
+            Icon = new Icon(new MemoryStream(Program.Resource("riva.ico")));
+            StartPosition = FormStartPosition.CenterScreen;
+            BackColor = web.DefaultBackgroundColor = Color.FromArgb(0x0D, 0x15, 0x18);
+            float k; using (var g = CreateGraphics()) k = g.DpiX / 96f;
+            var area = Screen.PrimaryScreen.WorkingArea;
+            Size = new Size(Math.Min((int)(1320 * k), area.Width), Math.Min((int)(860 * k), area.Height));
+            MinimumSize = new Size(Math.Min((int)(980 * k), area.Width), Math.Min((int)(620 * k), area.Height));
+            Controls.Add(web);
+            bridge = new Bridge(new Shell(this));
+            timer.Tick += (s, e) => FlushLog();
+            Load += async (s, e) => { try { await Init(); } catch (Exception ex) { Program.Fail(ex); Close(); } };
+            FormClosing += (s, e) =>
+            {
+                if (bridge.Working && MessageBox.Show(this, "İşlem sürüyor. Yarıda kesmek sorun çıkarabilir. Yine de kapatılsın mı?", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) e.Cancel = true;
+            };
+        }
+
+        async Task Init()
+        {
+            Native.TitleBar(Handle, true);
+            // Yerel yükleyici, yalnızca yöneticinin yazabildiği klasöre her açılışta yeniden yazılır
+            var arch = Environment.GetEnvironmentVariable("PROCESSOR_ARCHITECTURE") == "ARM64" ? "arm64" : Environment.Is64BitProcess ? "x64" : "x86";
+            var dir = Path.Combine(Engine.Dir, "Bilesen-" + arch);
+            Directory.CreateDirectory(dir);
+            var dll = Path.Combine(dir, "WebView2Loader.dll");
+            try { File.Delete(dll); File.WriteAllBytes(dll, Program.Resource("loader-" + arch)); }
+            catch (Exception ex) when ((ex is IOException || ex is UnauthorizedAccessException) && File.Exists(dll)) { /* ikinci kopya açık, dosya kullanımda */ }
+            CoreWebView2Environment.SetLoaderDllFolderPath(dir);
+            try
+            {
+                var env = await CoreWebView2Environment.CreateAsync(null, BrowserData());
+                await web.EnsureCoreWebView2Async(env);
+            }
+            catch (WebView2RuntimeNotFoundException)
+            {
+                MessageBox.Show(this, "Bu program Microsoft WebView2 bileşenini kullanır ama bilgisayarında bulunamadı.\n\nMicrosoft'un sitesinden \"WebView2 Runtime\" kurup programı yeniden aç.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                Close(); return;
+            }
+            var c = web.CoreWebView2; var set = c.Settings;
+            set.AreDevToolsEnabled = set.AreDefaultContextMenusEnabled = set.AreBrowserAcceleratorKeysEnabled = false;
+            set.IsStatusBarEnabled = set.IsZoomControlEnabled = set.AreHostObjectsAllowed = set.IsPasswordAutosaveEnabled = set.IsGeneralAutofillEnabled = false;
+            bool loaded = false;
+            c.NavigationStarting += (s, e) => { if (loaded) e.Cancel = true; loaded = true; };   // yalnızca gömülü sayfa
+            c.NewWindowRequested += (s, e) => e.Handled = true;
+            c.ProcessFailed += (s, e) => Engine.WriteFile("WebView2 hatası: " + e.ProcessFailedKind);
+            c.WebMessageReceived += async (s, e) =>
+            {
+                var answer = await bridge.Handle(e.WebMessageAsJson);
+                if (!IsDisposed && web.CoreWebView2 != null) { FlushLog(); web.CoreWebView2.PostWebMessageAsJson(answer); }
+            };
+            c.NavigateToString(Encoding.UTF8.GetString(Program.Resource("ui.html")));
+            timer.Start();
+        }
+
+        /// <summary>
+        /// WebView2 tarayıcı işlemi yönetici izni olmadan çalışabilir; bu yüzden verisi yalnızca yöneticilere açık
+        /// ProgramData klasöründe değil, kullanıcının kendi alanında durur. Burada güvenilen hiçbir şey saklanmaz.
+        /// </summary>
+        static string BrowserData()
+        {
+            var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RivaUninstaller", "Arayuz");
+            var info = Directory.CreateDirectory(dir);
+            try
+            {
+                var sec = info.GetAccessControl();
+                sec.AddAccessRule(new FileSystemAccessRule(WindowsIdentity.GetCurrent().User, FileSystemRights.FullControl,
+                    InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
+                info.SetAccessControl(sec);
+            }
+            catch (Exception ex) { Engine.WriteFile("Arayüz klasörü izni: " + ex.Message); }
+            return dir;
+        }
+
+        void FlushLog()
+        {
+            var lines = new List<string>();
+            while (Engine.Log.TryDequeue(out var l)) lines.Add(l);
+            if (lines.Count > 0 && web.CoreWebView2 != null) web.CoreWebView2.PostWebMessageAsJson(Bridge.Json(new Dictionary<string, object> { { "log", lines } }));
+        }
+
+        /// <summary>Pencereye bağlı küçük işler.</summary>
+        sealed class Shell : IShell
+        {
+            readonly MainForm f;
+            public Shell(MainForm f) { this.f = f; }
+            public void Theme(bool dark) { Native.TitleBar(f.Handle, dark); }
+            public string Browse()
+            {
+                using (var d = new FolderBrowserDialog { Description = "Programın klasörünü seç", ShowNewFolderButton = false })
+                    return d.ShowDialog(f) == DialogResult.OK ? d.SelectedPath : "";
+            }
+            public string Hunt() { return Native.ExeUnderCursor(f.Handle); }
+        }
+    }
+}
