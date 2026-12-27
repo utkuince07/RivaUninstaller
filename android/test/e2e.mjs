@@ -18,12 +18,13 @@ const tap = id => until('düğme ' + id, () => { sh('uiautomator dump /sdcard/w.
 try {
   adb('install', '-r', riva); setup();
   sh(`appops set ${PKG} GET_USAGE_STATS allow`); sh(`appops set --uid ${PKG} MANAGE_EXTERNAL_STORAGE allow`);
+  sh(`appops set ${PKG} REQUEST_INSTALL_PACKAGES allow`);   // Android 11 bu izin değişince uygulamayı kapatır, o yüzden baştan
   sh(`am start -W -n ${PKG}/.MainActivity`);
   const pid = await until('işlem', () => sh('pidof ' + PKG)); adb('forward', 'tcp:9333', 'localabstract:webview_devtools_remote_' + pid);
   const page = await until('sayfa', async () => (await (await fetch('http://127.0.0.1:9333/json')).json()).find(p => p.url.includes('app.html')));
   const ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise((a, b) => { ws.onopen = a; ws.onerror = b; });
   let id = 0; const w = new Map(); ws.onmessage = e => { const m = JSON.parse(e.data); w.get(m.id)?.(m); };
-  const js = expression => new Promise((a, b) => { const n = ++id; w.set(n, m => m.result?.exceptionDetails ? b(new Error(JSON.stringify(m.result.exceptionDetails.exception?.description))) : a(m.result?.result?.value)); ws.send(JSON.stringify({ id: n, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } })); });
+  const js = expression => new Promise((a, b) => { const n = ++id; const t = setTimeout(() => b(new Error('Yanıt yok: ' + expression.slice(0, 80))), 45000); w.set(n, m => (clearTimeout(t), 0) || m.result?.exceptionDetails ? b(new Error(JSON.stringify(m.result.exceptionDetails.exception?.description))) : a(m.result?.result?.value)); ws.send(JSON.stringify({ id: n, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } })); });
   globalThis.js = js; await js(`window.hatalar=[];addEventListener('error',e=>hatalar.push(e.message));addEventListener('unhandledrejection',e=>hatalar.push(String(e.reason)));1`);
   const text = s => js(`document.querySelector(${JSON.stringify(s)})?.textContent||''`);
   console.log('WebView', await js('navigator.userAgent'), 'Android', sh('getprop ro.build.version.release'));
@@ -53,12 +54,12 @@ try {
   // ---- uygulama içi güncelleme: sahte sürüm sunucusundan 9.0.0
   const apk = readFileSync(newer), old = sh(`dumpsys package ${PKG} | grep versionName`); let sha = '0'.repeat(64), hits = [];
   const srv = createServer((q, r) => { hits.push(q.url); if (q.url.endsWith('.apk')) return r.end(apk); r.end(JSON.stringify([{ tag_name: 'v9.0.0', published_at: '2027-01-01T00:00:00Z', body: '- Deneme notu', assets: [{ name: 'RivaUninstaller.apk', size: apk.length, digest: 'sha256:' + sha }] }, { tag_name: 'v2.1.0', assets: [{ name: 'RivaUninstaller.exe', size: 5, digest: 'sha256:' + sha }] }])); });
-  await new Promise(r => srv.listen(8765, '127.0.0.1', r)); adb('reverse', 'tcp:8765', 'tcp:8765'); sh(`appops set ${PKG} REQUEST_INSTALL_PACKAGES allow`);
-  await js(`go('set');check()`); ok('yeni sürüm bulundu', (await text('.top+.in')).includes('Riva 9.0.0 hazır') && (await text('.rel')).includes('Deneme notu') && await js('S.rels.length') === 1);
+  await new Promise(r => srv.listen(8765, '127.0.0.1', r)); adb('reverse', 'tcp:8765', 'tcp:8765');
+  await js(`go('set');1`); await until('sürüm listesi', () => js('!!S.rels&&!S.checking')); await js('check()'); ok('yeni sürüm bulundu', (await text('.top+.in')).includes('Riva 9.0.0 hazır') && (await text('.rel')).includes('Deneme notu') && await js('S.rels.length') === 1);
   await js(`update(S.rels[0])`); ok('özeti tutmayan dosya kurulmaz', (await text('.sheet')).includes('doğrulanamadı') && sh(`dumpsys package ${PKG} | grep versionName`) === old);
   sha = createHash('sha256').update(apk).digest('hex'); await js(`rivaBack();check()`); await js(`update(S.rels[0]);1`); await wait(2500); shot('guncelleme-onayi'); await tap('button1');
   ok('9.0.0 kuruldu', await until('güncelleme', () => sh(`dumpsys package ${PKG} | grep versionName`).includes('9.0.0'))); srv.close();
   sh(`am start -W -n ${PKG}/.MainActivity`); await wait(3000); shot('guncellendi'); ok('güncellenince açılıyor', sh('pidof ' + PKG) !== '');
   ok('güncellemede çökme yok', !adb('logcat', '-d', '-s', 'AndroidRuntime:E').toString().includes(PKG));
-} catch (e) { bad++; console.log('FAIL', e.message); try { shot('hata'); console.log(adb('logcat', '-d', '-t', '150', '-s', 'Riva:*', 'AndroidRuntime:E', 'chromium:*').toString()); console.log(await globalThis.js?.('JSON.stringify({p:S.perm,n:S.apps&&S.apps.length,u:Object.keys(S.use).length,t:document.body.innerText.slice(0,300)})')); } catch { } }
+} catch (e) { bad++; console.log('FAIL', e.message); try { shot('hata'); console.log(adb('logcat', '-d', '-s', 'Riva:*', 'AndroidRuntime:E', 'chromium:*', 'PackageInstaller:*', 'InstallStart:*', 'ActivityTaskManager:W').toString()); console.log(await globalThis.js?.('JSON.stringify({p:S.perm,n:S.apps&&S.apps.length,u:Object.keys(S.use).length,s:[...document.querySelectorAll(".sheet,.toast")].map(e=>e.textContent)})')); sh('uiautomator dump /sdcard/w.xml'); console.log('EKRAN', [...sh('cat /sdcard/w.xml').matchAll(/ text="([^"]+)" resource-id="([^"]*)"/g)].map(m => m[1] + ' [' + m[2] + ']').join(' | ')); console.log(sh('dumpsys activity activities | grep -E "ResumedActivity|topResumed"')); } catch { } }
 console.log('HATA:', bad); process.exit(bad ? 1 : 0);
