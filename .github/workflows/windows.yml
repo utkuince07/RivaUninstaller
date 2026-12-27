@@ -53,10 +53,13 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: RivaUninstaller
+      - uses: actions/download-artifact@v4
+        with:
+          name: kanit
       - name: Yayımla
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
           sha256sum RivaUninstaller.exe > SHA256.txt
-          gh release create "$TAG" RivaUninstaller.exe SHA256.txt --repo "$GITHUB_REPOSITORY" --title "Riva Uninstaller $TAG" --generate-notes
+          gh release create "$TAG" RivaUninstaller.exe SHA256.txt "ekran.png#Windows test ekranı" --repo "$GITHUB_REPOSITORY" --title "Riva Uninstaller $TAG" --notes "Beta sürüm. Exe, GitHub Actions üzerinde Windows makinesinde derlendi ve açılışı denendi. İmzasız olduğu için SmartScreen uyarı gösterebilir. İlk denemede Deneme modunu açman önerilir."
