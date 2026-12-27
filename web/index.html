@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Riva Uninstaller: Windows için program kaldırıcı</title>
+<meta name="description" content="Programı kaldırır, geride kalanları bulur ve karantinaya alır. Windows 10 ve 11 için tek exe, kurulum yok.">
+<link rel="canonical" href="https://rivauninstaller.vercel.app/">
+<meta property="og:title" content="Riva Uninstaller"><meta property="og:description" content="Programı kaldırır, geride kalanları bulur ve karantinaya alır."><meta property="og:type" content="website"><meta property="og:url" content="https://rivauninstaller.vercel.app/"><meta property="og:image" content="https://rivauninstaller.vercel.app/paylas.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#053B34"><link rel="icon" href="/riva.png">
+<link rel="preload" href="/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>/*STYLE*/</style></head><body>
+<a class="skip" href="#ana">İçeriğe geç</a>
+<header id="ust"><div class="w bar">
+ <a class="logo" href="#ana" aria-label="Riva Uninstaller, başa dön"><img src="/riva.png" alt="" width="34" height="34">Riva</a>
+ <nav id="menu" aria-label="Sayfa bölümleri"><a href="#nasil">Nasıl çalışır?</a><a href="#dene">Canlı dene</a><a href="#guvenlik">Güvenlik</a><a href="#yenilikler">Yenilikler</a><a href="#sorular">Sorular</a></nav>
+ <a class="b sm" href="{{INDIR}}">{{ic:download}}İndir</a>
+ <button class="mb" id="mb" aria-expanded="false" aria-controls="menu" aria-label="Menü">{{ic:menu}}</button>
+</div></header>
+<main id="ana">
+
+<section class="hero">
+ <div class="txt">
+  <h1>Kaldırdığın program gerçekten gitsin</h1>
+  <p>Riva programı kaldırır, geride bıraktığı klasörleri ve kayıtları bulur, sen onaylayınca karantinaya alır. Bir şey bozulursa geri yüklersin.</p>
+  <div class="acts"><a class="b pri" href="{{INDIR}}">{{ic:download}}Windows için indir</a><a class="b out" href="#dene">{{ic:mouse-pointer-click}}Tarayıcıda dene</a></div>
+  <p class="s">Ücretsiz beta. Windows 10 ve 11, 1,4 MB tek exe, kurulum yok.</p>
+ </div>
+ <div class="disk" id="disk" role="group" aria-label="Örnek disk haritası. Bir programa basınca kaldırılır.">
+  <div class="tiles" id="tiles"></div>
+  <div class="free" id="free"><div><b id="freed">0 GB</b><span>açıldı</span></div>
+   <div class="tray" id="tray">{{ic:archive-restore}}<span id="trayt">Karantina boş</span></div>
+   <button id="undo" hidden>{{ic:undo-2}}Geri al</button></div>
+  <p class="hint" id="hint">Bir programa bas, kaldırılışını izle. Parlak kutular uzun süredir açılmamış. Örnek veri.</p>
+ </div>
+</section>
+
+<section id="nasil" class="band"><div class="w">
+ <div class="sh"><h2>Üç adımda kaldırır</h2><p>Her adımda ne olacağını önce görürsün. Son sözü sen söylersin.</p></div>
+ <ol class="stack">
+  <li class="st s1"><div><h3>Programın kendi kaldırıcısı çalışır</h3><p>İstersen önce Windows geri yükleme noktası oluşturulur. Oluşturulamazsa Riva durur ve hiçbir şey silmez.</p></div>
+   <div class="scene" aria-hidden="true"><div class="win"><div class="row1"><i class="app">{{ic:clapperboard}}</i><div><b>Video düzenleyici</b><small>14 GB</small></div></div>
+    <div class="pg"><i></i></div><ul class="ck"><li data-a>{{ic:circle-check}}Geri yükleme noktası hazır</li><li data-a>{{ic:circle-check}}Kaldırıcı çalıştı</li><li data-a>{{ic:circle-check}}Program listeden çıktı</li></ul></div></div></li>
+  <li class="st s2"><div><h3>Geride kalanlar aranır</h3><p>Klasörler, kayıt anahtarları, hizmetler, görevler ve kısayollar listelenir. Kişisel veri içerebilecekler işaretsiz gelir.</p></div>
+   <div class="scene" aria-hidden="true"><div class="win scan"><ul class="lo"><li data-a><i class="on">{{ic:check}}</i>{{ic:folder}}Program Files\Video</li><li data-a><i class="on">{{ic:check}}</i>{{ic:key-round}}HKLM\Software\Video</li><li data-a><i class="on">{{ic:check}}</i>{{ic:link}}Video.lnk</li><li data-a><i class="on">{{ic:check}}</i>{{ic:cog}}Güncelleme hizmeti</li><li data-a class="off"><i></i>{{ic:folder-heart}}AppData\Projelerim</li></ul></div></div></li>
+  <li class="st s3"><div><h3>Seçtiklerin karantinaya girer</h3><p>Kalıntılar silinmek yerine saklanır. Tek tıkla geri yükler ya da kalıcı silip yer açarsın.</p></div>
+   <div class="scene" aria-hidden="true"><div class="box"><span class="chip" data-a>{{ic:folder}}Klasör</span><span class="chip" data-a>{{ic:key-round}}Kayıt</span><span class="chip" data-a>{{ic:link}}Kısayol</span><div class="crate">{{ic:archive-restore}}<b>Karantina</b><small>4 öğe, geri yüklenebilir</small></div></div></div></li>
+ </ol>
+</div></section>
+
+<section id="dene" class="band demo"><div class="w">
+ <div class="sh"><h2>İndirmeden dene</h2><p class="big-only">Aşağıdaki pencere programın gerçek arayüzü. Örnek verilerle çalışır, bilgisayarına dokunmaz.</p><p class="small-only">Bunlar programın gerçek ekranları. Bilgisayardan girersen canlı deneyebilirsin.</p></div>
+ <div class="tabs" role="tablist" aria-label="Riva sayfaları" id="tabs">
+  <button role="tab" aria-selected="true" data-p="home" data-t="Hangi programın ne kadar yer kapladığını ve ne zamandır açılmadığını tek bakışta gör.">{{ic:layout-dashboard}}Disk haritası</button>
+  <button role="tab" aria-selected="false" tabindex="-1" data-p="windows" data-t="Edge, Copilot, OneDrive, Teams ve Xbox gibi uygulamaları kaldırır, geri gelmelerini engellemeye çalışır.">{{ic:package-x}}Microsoft</button>
+  <button role="tab" aria-selected="false" tabindex="-1" data-p="force" data-t="Kaldırıcısı bozuk programı klasöründen bulur. Nişanı bir pencereye sürükle, hangi programa ait olduğunu öğren.">{{ic:crosshair}}Zorla kaldır</button>
+  <button role="tab" aria-selected="false" tabindex="-1" data-p="startup" data-t="Windows açılırken çalışan programları gör, istemediklerini tek dokunuşla kapat.">{{ic:rocket}}Başlangıç</button>
+  <button role="tab" aria-selected="false" tabindex="-1" data-p="junk" data-t="Geçici dosyaları ve çökme kayıtlarını siler. Belgelerine ve tarayıcı verilerine dokunmaz.">{{ic:brush-cleaning}}Temizlik</button>
+  <button role="tab" aria-selected="false" tabindex="-1" data-p="quar" data-t="Kaldırdığın programların kalıntıları burada bekler. Geri yükle ya da kalıcı sil.">{{ic:archive-restore}}Karantina</button>
+ </div>
+ <p class="tt" id="tt" role="status">Hangi programın ne kadar yer kapladığını ve ne zamandır açılmadığını tek bakışta gör.</p>
+ <div class="frame"><div class="tb" aria-hidden="true"><img src="/riva.png" alt="" width="16" height="16"><span>Riva Uninstaller {{SURUM}}</span>{{ic:minus}}{{ic:square}}{{ic:x}}</div>
+  <iframe id="app" data-src="/deneme" title="Riva Uninstaller canlı deneme"></iframe>
+  <img id="shot" src="/ekran/home.webp" alt="Riva: Disk haritası ekranı" width="1520" height="1400" loading="lazy"></div>
+</div></section>
+
+<section id="guvenlik" class="band safe"><div class="w two">
+ <div><h2>Silmeden önce düşünür</h2><p>Bir kaldırıcının en önemli işi, silmemesi gerekeni bilmektir.</p>
+  <ul class="rules"><li>{{ic:users}}Başka bir programın da kullandığı klasörü listeye almaz.</li><li>{{ic:square-dashed}}Kişisel ayar veya veri içerebilecek kalıntıları işaretsiz getirir.</li><li>{{ic:save}}Sildiği kayıt anahtarlarını önce yedekler.</li><li>{{ic:flask-conical}}Deneme modunda ne yapacağını gösterir, hiçbir şey silmez.</li></ul></div>
+ <div class="vault" aria-hidden="true"><div class="fold">{{ic:folder}}<b>Windows</b><i>{{ic:lock}}</i></div><div class="fold">{{ic:folder}}<b>Belgeler</b><i>{{ic:lock}}</i></div><div class="fold">{{ic:folder}}<b>Masaüstü</b><i>{{ic:lock}}</i></div><p>Bu klasörlerin silinmesi engellenir</p></div>
+</div></section>
+
+<section id="yenilikler" class="band"><div class="w two news">
+ <div><h2>Kendini güncel tutar</h2><p>Yeni sürüm çıkınca Riva haber verir. Tek düğmeyle indirir, SHA-256 özetiyle doğrular ve yeniden açılır. Sen istemeden hiçbir şey inmez.</p>
+  <div class="upcard" aria-hidden="true"><div class="r">{{ic:circle-arrow-up}}<div><b>Yeni sürüm hazır</b><small class="x1">İndiriliyor</small><small class="x2">Doğrulandı, yeniden açılıyor</small></div></div><div class="pg"><i></i></div></div></div>
+ <div class="log">/*SURUMLER*/<a class="more" href="{{DEPO}}/releases">Bütün sürümler GitHub'da{{ic:arrow-up-right}}</a></div>
+</div></section>
+
+<section id="sorular" class="band faq"><div class="w two">
+ <h2>Sorular</h2><div>
+ <details name="s"><summary>Windows neden uyarı gösteriyor?{{ic:plus}}</summary><p>Riva henüz dijital olarak imzalı değil, SmartScreen bu yüzden uyarabilir. Kaynak kodunu GitHub'da inceleyebilir, exe'yi kendin de derleyebilirsin.</p></details>
+ <details name="s"><summary>Her şeyi geri alabilir miyim?{{ic:plus}}</summary><p>Hayır. Karantina yalnızca Riva'nın bulduğu kalıntıları saklar. Programın kendi kaldırıcısının sildikleri, Microsoft uygulamaları ve temizlenen geçici dosyalar oraya girmez.</p></details>
+ <details name="s"><summary>Riva nasıl güncellenir?{{ic:plus}}</summary><p>2.1.0 ve sonrası yeni sürümü kendisi bulup haber verir, düğmeye basman yeter. Daha eski bir sürüm kullanıyorsan yenisini bir kez buradan indir.</p></details>
+ <details name="s"><summary>İnternete ne gönderiyor?{{ic:plus}}</summary><p>Yalnızca yeni sürüm var mı diye GitHub'a bakar. Program listen veya kişisel bilgilerin gönderilmez. Denetimi Güncelleme sayfasından kapatabilirsin.</p></details>
+ <details name="s"><summary>Edge'i silersem Riva çalışır mı?{{ic:plus}}</summary><p>Evet. Riva, Edge'den ayrı bir bileşen olan WebView2'yi kullanır ve onu silmez. Edge'i kaldırmadan önce başka bir tarayıcı kurman gerekir.</p></details>
+ <details name="s"><summary>Neden yönetici izni istiyor?{{ic:plus}}</summary><p>Tüm kullanıcılar için kurulmuş programları, hizmetleri ve sistem kayıtlarını kaldırmak için Windows bu izni şart koşar.</p></details>
+ </div></div></section>
+
+<section class="end"><div class="w"><h2>Diskinde neler kalmış, bir bak</h2><div class="acts"><a class="b ink" href="{{INDIR}}">{{ic:download}}Windows için indir</a><a class="b ghost" href="{{DEPO}}">{{ic:code-xml}}Kaynak kodu</a></div></div><div class="deco" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></section>
+</main>
+<footer><div class="w"><a class="logo" href="#ana"><img src="/riva.png" alt="" width="28" height="28">Riva</a><p>Riva Uninstaller bağımsız bir projedir, Microsoft ile bağlantılı değildir. Program adları sahiplerine aittir.</p><nav aria-label="Alt bağlantılar"><a href="{{DEPO}}">GitHub</a><a href="{{DEPO}}/releases">Sürümler</a><a href="{{DEPO}}/issues">Hata bildir</a></nav></div></footer>
+<script>/*APP*/</script></body></html>

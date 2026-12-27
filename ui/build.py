@@ -20,6 +20,21 @@ assert not used - set(icons), used - set(icons)
 out = R('index.html').replace('/*FONTS*/', fonts).replace('/*STYLE*/', R('style.css')).replace('/*ICONS*/null', json.dumps(icons)).replace('/*APP*/', js)
 (here / 'ui.html').write_text(out, encoding='utf-8')
 # sitedeki canlı deneme: aynı arayüz + örnek veri
-site = here.parent / 'site'
-demo = out.replace('<script>const ICONS=', '<script>' + (site / 'ornek-veri.js').read_text(encoding='utf-8') + '</script>\n<script>const ICONS=', 1)
-(site / 'deneme.html').write_text(demo, encoding='utf-8'); print(len(out) // 1024, 'KB', len(icons), 'simge')
+import html
+root = here.parent; site = root / 'site'; web = root / 'web'
+rels = json.loads((site / 'surumler.json').read_text(encoding='utf-8'))
+ver = re.search(r'<Version>([\d.]+)<', (root / 'RivaUninstaller.csproj').read_text(encoding='utf-8'))[1]
+assert rels[0]['surum'] == ver, f'site/surumler.json içinde {ver} için not yok'
+demo = out.replace('<script>const ICONS=', '<script>const SURUM=' + json.dumps(rels, ensure_ascii=False) + ';\n' + (site / 'ornek-veri.js').read_text(encoding='utf-8') + '</script>\n<script>const ICONS=', 1)
+(site / 'deneme.html').write_text(demo, encoding='utf-8')
+# tanıtım sayfası: web/ > site/index.html
+def icon(m):
+    kids = ''.join('<%s %s/>' % (e.tag.split('}')[1], ' '.join(f'{k}="{v}"' for k, v in e.attrib.items())) for e in ET.fromstring(re.sub(r'<!--.*?-->', '', (nm / f'lucide-static/icons/{m[1]}.svg').read_text())))
+    return f'<svg class="i i-{m[1]}" viewBox="0 0 24 24" aria-hidden="true">{kids}</svg>'
+W = lambda n: (web / n).read_text(encoding='utf-8')
+news = ''.join('<article class="rel"><div><h3>%s</h3><time datetime="%s">%s</time></div><ul>%s</ul></article>' % (r['surum'], r['tarih'], '.'.join(reversed(r['tarih'].split('-'))), ''.join(f'<li>{html.escape(n)}</li>' for n in r['notlar'])) for r in rels[:4])
+repo = 'https://github.com/utkuince07/RivaUninstaller'
+page = W('index.html').replace('/*STYLE*/', W('site.css')).replace('/*SURUMLER*/', news).replace('/*APP*/', W('site.js'))
+page = page.replace('{{INDIR}}', repo + '/releases/latest/download/RivaUninstaller.exe').replace('{{DEPO}}', repo).replace('{{SURUM}}', ver)
+page = re.sub(r'\{\{ic:([a-z0-9-]+)\}\}', icon, page); assert '{{' not in page
+(site / 'index.html').write_text(page, encoding='utf-8'); print(len(out) // 1024, 'KB', len(icons), 'simge, sürüm', ver)

@@ -11,7 +11,7 @@ using System.Web.Script.Serialization;
 
 namespace Riva
 {
-    interface IShell { void Theme(bool dark); string Browse(); string Hunt(); }
+    interface IShell { void Theme(bool dark); string Browse(); string Hunt(); void Send(object message); void Quit(); }
 
     /// <summary>Arayüzden gelen istekleri karşılar. İstek: {id, cmd, args}. Yanıt: {id, ok, data|error}.</summary>
     sealed class Bridge
@@ -22,6 +22,8 @@ namespace Riva
         static readonly string SettingsFile = Path.Combine(Engine.Dir, "ayarlar.json");
         readonly IShell shell;
         int writing;
+        volatile bool updating;
+        List<Updater.Release> releases = new List<Updater.Release>();
         public bool Working { get { return writing > 0; } }
         public Bridge(IShell shell) { this.shell = shell; }
 
@@ -59,7 +61,7 @@ namespace Riva
                     bool test = !write || !(args.TryGetValue("test", out var t) && t is bool b && !b);
                     var p = new Hashtable();
                     if (args.TryGetValue("params", out var raw) && raw is Dictionary<string, object> dict) foreach (var kv in dict) p[kv.Key] = ToPS(kv.Value);
-                    if (write && !test) writing++;
+                    if (write && !test) { if (updating) throw new InvalidOperationException("Güncelleme sürüyor. Bitince yeniden dene."); writing++; }
                     try { return (await Engine.Run(fn, test, p)).Select(FromPS).ToList(); }
                     finally { if (write && !test) writing--; }
                 case "icons":
@@ -71,6 +73,24 @@ namespace Riva
                 case "disk":
                     var drive = new DriveInfo(Path.GetPathRoot(Environment.SystemDirectory));
                     return new Dictionary<string, object> { { "name", drive.Name.TrimEnd('\\') }, { "total", drive.TotalSize }, { "free", drive.TotalFreeSpace } };
+                case "updates":
+                    releases = await Task.Run(() => Updater.Fetch());
+                    return new Dictionary<string, object> { { "releases", releases.Select(r => new Dictionary<string, object> { { "version", r.Version.ToString(3) }, { "date", r.Date }, { "size", r.Size }, { "notes", r.Notes }, { "newer", r.Version > Updater.Current } }).ToList() } };
+                case "about": return new Dictionary<string, object> { { "version", Updater.Current.ToString(3) }, { "from", Program.UpdatedFrom } };
+                case "update":
+                    // Yalnızca denetlenmiş listedeki en yeni sürüm kurulur; eskiye dönülmez
+                    var next = releases.FirstOrDefault();
+                    if (next == null || next.Version <= Updater.Current) throw new InvalidOperationException("Kurulacak yeni sürüm yok");
+                    if (updating || writing > 0) throw new InvalidOperationException("Önce süren işlemin bitmesini bekle");
+                    updating = true;
+                    try
+                    {
+                        int last = -1;
+                        await Task.Run(() => Updater.Install(next, Program.Exe, p => { int now = (int)(p * 100); if (now != last) shell.Send(new Dictionary<string, object> { { "progress", last = now } }); }));
+                    }
+                    catch { updating = false; throw; }
+                    shell.Quit(); return true;
+                case "site": Process.Start(new ProcessStartInfo("explorer.exe", "\"https://rivauninstaller.vercel.app/\"") { UseShellExecute = false }); return true;
                 case "hunt": return shell.Hunt();
                 case "browse": return shell.Browse();
                 case "exists": return Directory.Exists(S("path"));

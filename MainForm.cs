@@ -76,6 +76,10 @@ namespace Riva
             };
             c.NavigateToString(Encoding.UTF8.GetString(Program.Resource("ui.html")));
             timer.Start();
+#if GUNCELLEME_TESTI
+            // Derleme makinesindeki uçtan uca deneme: eski sürüm gibi açılır, GitHub'daki son sürüme kendini günceller
+            foreach (var cmd in new[] { "updates", "update" }) Engine.WriteFile(cmd + ": " + await bridge.Handle("{\"id\":0,\"cmd\":\"" + cmd + "\"}"));
+#endif
         }
 
         /// <summary>
@@ -115,6 +119,12 @@ namespace Riva
                 using (var d = new FolderBrowserDialog { Description = "Programın klasörünü seç", ShowNewFolderButton = false })
                     return d.ShowDialog(f) == DialogResult.OK ? d.SelectedPath : "";
             }
+            public void Send(object message)
+            {
+                try { f.BeginInvoke((Action)(() => { if (!f.IsDisposed && f.web.CoreWebView2 != null) f.web.CoreWebView2.PostWebMessageAsJson(Bridge.Json(message)); })); }
+                catch (InvalidOperationException) { /* pencere kapandı */ }
+            }
+            public void Quit() { f.BeginInvoke((Action)f.Close); }
             public string Hunt() { return Native.ExeUnderCursor(f.Handle); }
         }
     }

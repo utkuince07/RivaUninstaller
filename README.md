@@ -14,12 +14,14 @@ Windows 10 ve 11 için program kaldırıcı. Programı kaldırır, geride kalanl
 - **Microsoft uygulamaları:** Edge, Copilot, OneDrive, Xbox gibi uygulamaları kaldırır ve geri gelmelerini engellemeye çalışır.
 - **Zorla kaldırma:** Kaldırıcısı bozuk veya listede olmayan programlar için.
 - **Başlangıç ve temizlik:** Açılışta çalışanları kapatır, geçici dosyaları siler.
+- **Güncelleme:** Yeni sürüm çıkınca haber verir; tek düğmeyle indirir, SHA-256 ile doğrular ve yeniden açılır. Sen istemeden hiçbir şey inmez.
 - **Deneme modu:** Ne yapılacağını gösterir, hiçbir şey silmez.
 
 ## Bilmen gerekenler
 
 - Program yönetici izni ister ve imzasızdır; Windows SmartScreen uyarı gösterebilir.
 - Programın kendi kaldırıcısının sildikleri, Microsoft uygulamaları ve temizlenen geçici dosyalar karantinaya girmez.
+- İnternete yalnızca GitHub'da yeni sürüm var mı diye bakmak ve onu indirmek için bağlanır. Denetim Güncelleme sayfasından kapatılabilir.
 - Arayüz için Microsoft WebView2 gerekir. Windows 11'de hazır gelir.
 
 ## Derleme
@@ -28,7 +30,7 @@ Windows 10 ve 11 için program kaldırıcı. Programı kaldırır, geride kalanl
 dotnet build RivaUninstaller.csproj -c Release -o out
 ```
 
-Arayüzü (`ui/`) değiştirdiysen önce tek dosyaya topla:
+Arayüzü (`ui/`) veya siteyi (`web/`) değiştirdiysen önce topla:
 
 ```bash
 npm i --no-save lucide-static @fontsource-variable/bricolage-grotesque @fontsource-variable/figtree
@@ -40,7 +42,14 @@ python3 ui/build.py node_modules
 | `Motor.psm1` | Kaldırma, tarama ve karantina motoru (PowerShell 5.1) |
 | `Bridge.cs` | Arayüz ile motor arasındaki izinli komut listesi |
 | `MainForm.cs` | WebView2 penceresi |
+| `Updater.cs` | Uygulama içi güncelleme |
 | `ui/` | Arayüz |
-| `site/` | Tanıtım sitesi (Vercel) |
+| `web/` | Tanıtım sayfasının kaynağı |
+| `site/` | Yayımlanan site (Vercel); `index.html` ve `deneme.html` üretilir |
+
+## Yeni sürüm çıkarma
+
+1. `RivaUninstaller.csproj` içindeki sürümü artır, `site/surumler.json` başına notlarını ekle, `ui/build.py` çalıştır.
+2. GitHub'da aynı numarayla (`v2.1.0` gibi) bir sürüm yayımla. Ön sürümler kullanıcılara bildirilmez.
 
 `v` ile başlayan bir etiket gönderilince exe Windows'ta derlenir, açılıp denenir ve yayımlanır.

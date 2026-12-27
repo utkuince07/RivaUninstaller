@@ -7,8 +7,8 @@ function h(tag,props,...kids){const [t,...c]=tag.split('.');const e=document.cre
 function ic(n){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','i');s.setAttribute('aria-hidden','true');for(const k of['fill:none','stroke:currentColor','stroke-linecap:round','stroke-linejoin:round'])s.setAttribute(...k.split(':'));
   for(const [t,a] of ICONS[n]||[]){const p=document.createElementNS(s.namespaceURI,t);for(const k in a)p.setAttribute(k,a[k]);s.append(p)}return s}
 // ---- köprü
-const wv=window.chrome.webview,wait=new Map();let seq=0,sink=null;
-wv.addEventListener('message',e=>{const m=e.data;if(m.log)return m.log.forEach(addLog);const p=wait.get(m.id);wait.delete(m.id);if(p)m.ok?p[0](m.data):p[1](new Error(m.error))});
+const wv=window.chrome.webview,wait=new Map();let seq=0,sink=null,onProgress=null;
+wv.addEventListener('message',e=>{const m=e.data;if(m.log)return m.log.forEach(addLog);if('progress'in m)return onProgress&&onProgress(m.progress);const p=wait.get(m.id);wait.delete(m.id);if(p)m.ok?p[0](m.data):p[1](new Error(m.error))});
 const call=(cmd,args)=>new Promise((a,b)=>{const id=++seq;wait.set(id,[a,b]);wv.postMessage({id,cmd,args:args||{}})});
 const eng=(fn,params)=>call('engine',{fn,params:params||{},test:S.test});
 function addLog(l){if(!sink)return;const t=l.replace(/^\S+\s+/,''),m=t.match(/^\[(.+?)\]\s*(.*)$/),k=!m?(t.startsWith('===')?'hd':''):{TAMAM:'ok',HATA:'er',KORUMA:'pr','UYARI':'pr'}[m[1]]||'';
@@ -16,10 +16,10 @@ function addLog(l){if(!sink)return;const t=l.replace(/^\S+\s+/,''),m=t.match(/^\
   sink.append(h('div'+(k?'.'+k:''),null,h('i'),h('span',null,m?pre+m[2]:t.replace(/^=+\s*|\s*=+$/g,''))));sink.lastChild.scrollIntoView({block:'nearest'})}
 const newLog=()=>sink=h('div.log',{role:'log'});
 // ---- durum
-const S={page:'home',programs:[],loaded:false,sel:null,marked:new Set(),q:'',filter:'all',sort:'title',test:false,dark:matchMedia('(prefers-color-scheme: dark)').matches,quarantine:true,level:2,catalog:null,auto:null,junk:null,quar:null,disk:null,inspected:false};
+const S={page:'home',programs:[],loaded:false,sel:null,marked:new Set(),q:'',filter:'all',sort:'title',test:false,dark:matchMedia('(prefers-color-scheme: dark)').matches,quarantine:true,level:2,catalog:null,auto:null,junk:null,quar:null,disk:null,inspected:false,notify:true,ver:'',rels:null,upErr:'',checking:false};
 let busy=0;
 async function work(f){busy++;$('.bar').classList.add('on');try{return await f()}catch(e){toast('Hata: '+e.message)}finally{if(!--busy)$('.bar').classList.remove('on')}}
-const save=()=>call('save',{text:JSON.stringify({dark:S.dark,quarantine:S.quarantine,level:S.level})}).catch(()=>{});
+const save=()=>call('save',{text:JSON.stringify({dark:S.dark,quarantine:S.quarantine,level:S.level,notify:S.notify})}).catch(()=>{});
 const bytes=b=>b>=2**30?(b/2**30).toFixed(1).replace('.',',')+' GB':b>=2**20?Math.round(b/2**20)+' MB':Math.max(b?1:0,Math.round(b/1024))+' KB';
 const days=p=>p.last?Math.max(0,Math.floor((Date.now()-new Date(p.last))/864e5)):null;
 const ago=p=>{const d=days(p);return d==null?'Bilinmiyor':d<1?'Bugün':d<30?d+' gün önce':d<365?Math.floor(d/30)+' ay önce':Math.floor(d/365)+' yıl önce'};
@@ -43,8 +43,8 @@ const SORT={title:['Ada göre',(a,b)=>a.title.localeCompare(b.title,'tr')],size:
 const shown=()=>{const q=low(S.q);return S.programs.filter(p=>FIL[S.filter][1](p)&&(!q||low(p.title+' '+p.Publisher).includes(q))).sort(SORT[S.sort][1])};
 const total=l=>l.reduce((a,p)=>a+p.bytes,0);
 // ---- sayfalar
-const PAGES={home:['Genel bakış','layout-dashboard'],programs:['Programlar','layers'],windows:['Microsoft uygulamaları','package-x'],force:['Zorla kaldır','crosshair'],startup:['Başlangıç','rocket'],junk:['Temizlik','brush-cleaning'],quar:['Karantina','archive-restore']};
-const go=(p,f)=>{S.page=p;if(f){S.filter=f;S.q=''}render();const load={windows:()=>S.catalog||loadCatalog(),startup:()=>S.auto||loadAuto(),junk:()=>S.junk||loadJunk(),quar:loadQuar}[p];if(load)work(async()=>{await load();render()})};
+const PAGES={home:['Genel bakış','layout-dashboard'],programs:['Programlar','layers'],windows:['Microsoft uygulamaları','package-x'],force:['Zorla kaldır','crosshair'],startup:['Başlangıç','rocket'],junk:['Temizlik','brush-cleaning'],quar:['Karantina','archive-restore'],update:['Güncelleme','circle-arrow-up']};
+const go=(p,f)=>{const o=$('.toast');if(o)o.remove();S.page=p;if(f){S.filter=f;S.q=''}render();const load={windows:()=>S.catalog||loadCatalog(),startup:()=>S.auto||loadAuto(),junk:()=>S.junk||loadJunk(),quar:loadQuar,update:()=>S.rels||checkUpdates()}[p];if(load)work(async()=>{await load();render()})};
 const head=(t,s,...r)=>h('div.head',null,h('div',null,h('h1',null,t),s&&h('p',null,s)),...r);
 const empty=(i,t,...k)=>h('div.empty',null,ic(i),h('div',null,t),...k);
 const btn=(c,i,t,f,dis)=>h('button.btn'+(c?'.'+c:''),{onclick:f,disabled:dis},i&&ic(i),t);
@@ -53,9 +53,9 @@ const sw=(t,on,f,label)=>h('label.sw',null,h('input',{type:'checkbox',role:'swit
 function render(){const m=$('#view'),keep=[...m.querySelectorAll('[data-keep]')].map(e=>[e.dataset.keep,e.scrollTop]),same=m.dataset.page===S.page,f=document.activeElement,fk=f&&f.dataset&&f.dataset.f,pos=fk&&f.selectionStart;
   const el=VIEW[S.page]();if(same)el.style.animation='none';m.replaceChildren(el);m.dataset.page=S.page;
   if(same){keep.forEach(([k,t])=>{const e=m.querySelector(`[data-keep="${k}"]`);if(e)e.scrollTop=t});if(fk){const e=m.querySelector(`[data-f="${CSS.escape(fk)}"]`);if(e){e.focus({preventScroll:true});if(pos!=null&&e.setSelectionRange)e.setSelectionRange(pos,pos)}}}
-  const n={programs:S.loaded?S.programs.length:'',startup:S.auto?S.auto.filter(a=>a.Enabled).length:'',quar:S.quar&&S.quar.length||''};
+  const n={programs:S.loaded?S.programs.length:'',startup:S.auto?S.auto.filter(a=>a.Enabled).length:'',quar:S.quar&&S.quar.length||'',update:fresh()?'Yeni':''};
   $('#nav').replaceChildren(...Object.keys(PAGES).map(k=>h('button.nav',{onclick:()=>go(k),'aria-current':S.page===k?'page':null},ic(PAGES[k][1]),h('span',null,k==='windows'?'Microsoft':PAGES[k][0]),h('span.cnt',null,String(n[k]??'')))));
-  $('.test').hidden=!S.test;if(S.page==='home')drawMap()}
+  const nw=fresh();$('#up').replaceChildren(...(nw&&S.page!=='update'?[h('button.upb',{onclick:()=>go('update')},ic('circle-arrow-up'),h('span',null,h('b',null,`Riva ${nw.version} hazır`),h('small',null,'Yenilikleri gör ve güncelle')))]:[]));$('.test').hidden=!S.test;if(S.page==='home')drawMap()}
 
 const STEP=[['s0','Bilinmiyor'],['s1','Son 1 ay'],['s2','1–3 ay'],['s3','3–6 ay'],['s4','6 aydan uzun']];
 const stale=p=>{const d=days(p);return d==null?0:d<30?1:d<90?2:d<180?3:4};
@@ -105,7 +105,13 @@ junk(){const j=S.junk,n=j?j.filter(x=>x.on).reduce((a,x)=>a+x.Bytes,0):0;return 
 quar(){const q=S.quar,g=new Map();(q||[]).forEach(x=>{const k=x.Program||'Diğer';g.has(k)||g.set(k,[]);g.get(k).push(x)});
   return h('section.page',null,head('Karantina','Kaldırdığın programların kalıntıları burada saklanır. Bir şey bozulursa tek tıkla geri yükle, sorun yoksa sil ve yer aç.',btn('','history','Windows geri yükleme',()=>call('restoreUi'))),
    h('div.card.list',{'data-keep':'q',style:{flex:1}},!q?empty('archive-restore','Okunuyor'):!q.length?empty('archive-restore','Karantina boş.'):[...g].map(([k,l])=>{const ids=l.map(x=>x.Id),by=l.reduce((a,x)=>a+x.Bytes,0),d=l.map(x=>x.Date).sort().pop();
-     return h('div.lrow',null,h('div.ic',null,k[0].toLocaleUpperCase('tr')),h('div',null,h('b.el',null,k),h('small.el',{title:l.map(x=>x.Original).join('\n')},`${l.length} öğe · ${bytes(by)} · ${new Date(d).toLocaleDateString('tr')}`)),btn('','undo-2','Geri yükle',()=>quarAct('Restore-Quarantine',ids,k)),btn('','trash-2','Kalıcı sil',()=>quarAct('Clear-Quarantine',ids,k)))})))}};
+     return h('div.lrow',null,h('div.ic',null,k[0].toLocaleUpperCase('tr')),h('div',null,h('b.el',null,k),h('small.el',{title:l.map(x=>x.Original).join('\n')},`${l.length} öğe · ${bytes(by)} · ${new Date(d).toLocaleDateString('tr')}`)),btn('','undo-2','Geri yükle',()=>quarAct('Restore-Quarantine',ids,k)),btn('','trash-2','Kalıcı sil',()=>quarAct('Clear-Quarantine',ids,k)))})))},
+update(){const n=fresh(),R=S.rels,news=R?R.filter(r=>r.newer):[],list=n?news:R||[];
+  const state=S.checking?['refresh-cw','Denetleniyor','GitHub\'daki sürümlere bakılıyor.']:n?['circle-arrow-up',`Riva ${n.version} hazır`,`Kurulu sürüm ${S.ver}. İndirme ${bytes(n.size)}. Ayarların ve karantinan aynen kalır.`]:S.upErr?['triangle-alert','Denetlenemedi',S.upErr]:R?['circle-check','En yeni sürümü kullanıyorsun',`Kurulu sürüm ${S.ver}.`]:['circle-arrow-up',`Riva ${S.ver}`,'Yeni sürüm var mı diye henüz bakılmadı.'];
+  return h('section.page',null,head('Güncelleme','Yeni sürüm GitHub\'dan indirilir, doğrulanır ve eskisinin yerine konur. Sen istemeden hiçbir şey inmez.'),
+   h('div.card.upd'+(n?'.new':''),null,h('div.upi'+(S.checking?'.spin':''),null,ic(state[0])),h('div',{role:'status'},h('h2',null,state[1]),h('p.dim',null,state[2])),n&&!S.checking?btn('pri','download','Şimdi güncelle',()=>installUpdate(n)):btn('','refresh-cw','Denetle',()=>checkUpdates(),S.checking)),
+   h('div.card.list.rels',{'data-keep':'u',style:{flex:1}},list.length?list.map(r=>h('article.rel',null,h('div',null,h('b.num',null,r.version),r.date&&h('small.dim.num',null,r.date.split('-').reverse().join('.')),r.version===S.ver&&h('span.tag.ok',null,'Kurulu')),r.notes.length?h('ul',null,r.notes.map(t=>h('li',null,t))):h('p.dim',null,'Bu sürüm için not yazılmamış.'))):empty('scroll-text',S.checking?'Sürüm notları okunuyor':'Sürüm notları denetlemeden sonra burada görünür.')),
+   h('div.act',null,sw('Yeni sürüm çıkınca haber ver',S.notify,e=>{S.notify=e.target.checked;save();if(S.notify)checkUpdates(true)}),h('span.dim',null,'Açılışta ve 6 saatte bir bakılır.')))}};
 // ---- disk haritası (kareye yakın yerleşim)
 function squarify(items,x,y,w,ht,out){const sum=items.reduce((a,i)=>a+i.v,0);if(!items.length||sum<=0)return;const k=w*ht/sum;let i=0;
   while(i<items.length){const side=Math.min(w,ht);let row=[],area=0,worst=Infinity;while(i+row.length<items.length){const v=items[i+row.length].v*k,a=area+v,vals=row.concat(v),q=Math.max(...vals.map(z=>Math.max(side*side*z/(a*a),a*a/(side*side*z))));if(q>worst)break;row=vals;area=a;worst=q}
@@ -156,6 +162,17 @@ function wizardOne(p,force,i,n,had){return new Promise(res=>{
   const opt=(v,t,s)=>h('label.opt',null,h('input',{type:'radio',name:'lv',checked:S.level===v,onchange:()=>S.level=v}),h('span',null,h('b',null,t),h('small',null,s)));
   body.replaceChildren(...[!store&&h('div',{style:{marginBottom:'18px'}},opt(1,'Güvenli','Yalnızca kurulum klasörü ve ona bağlı kayıtlar.'),opt(2,'Dengeli (önerilen)','Ayrıca program adıyla eşleşen ayar klasörleri ve kayıt anahtarları.'),opt(3,'Derin','Daha çok yere bakar. Listeyi silmeden önce dikkatle incele.')),sw('Önce Windows geri yükleme noktası oluştur',rp,e=>rp=e.target.checked)].filter(Boolean));
   foot.replaceChildren(btn('','','Vazgeç',()=>end(true)),btn('pri',force?'scan-search':'trash-2',force?'Kalıntıları ara':'Kaldır',begin));foot.lastChild.focus()})}
+// ---- güncelleme
+const fresh=()=>S.rels&&S.rels[0]&&S.rels[0].newer?S.rels[0]:null;
+/** quiet: kendiliğinden denetim; hata gösterilmez, bulunca bir kez haber verilir. */
+async function checkUpdates(quiet){if(S.checking)return;S.checking=true;S.upErr='';if(S.page==='update')render();const had=fresh();
+  try{S.rels=(await call('updates')).releases}catch(e){if(!quiet||S.page==='update')S.upErr=e.message}
+  S.checking=false;const n=fresh();render();if(quiet&&n&&!had&&S.page!=='update')toast(`Riva ${n.version} çıktı. Sol menüden güncelleyebilirsin.`)}
+async function installUpdate(n){if($('.veil'))return;const bar=h('i'),pct=h('span.num',null,'%0'),txt=h('p.dim',{role:'status'},'İndiriliyor. Bitince Riva kapanıp yeni sürümle açılır.'),foot=h('div.df'),m=modal('.sm',h('div.dh',null,h('div',null,h('h2',null,`Riva ${n.version} kuruluyor`))),h('div.db',null,h('div.prog',null,h('div.meter',null,bar),pct),txt),foot);
+  onProgress=p=>{bar.style.width=p+'%';pct.textContent='%'+p;if(p>=100)txt.textContent='Doğrulanıyor ve yerine konuyor.'};
+  try{await call('update');onProgress(100);txt.textContent='Yeni sürüm açılıyor.'}
+  catch(e){const x=()=>m.close();m.v.onEsc=x;m.d.querySelector('h2').textContent='Güncellenemedi';m.d.querySelector('.db').replaceChildren(h('p',{role:'alert'},e.message),h('p.dim',{style:{marginTop:'8px'}},'Şu anki sürümün çalışmaya devam ediyor.'));foot.replaceChildren(btn('','','Kapat',x),btn('pri','globe','Siteden indir',()=>{call('site');x()}));foot.lastChild.focus()}
+  onProgress=null}
 // ---- işlemler
 async function removeCatalog(){const s=S.catalog.filter(c=>c.on);let t='Tüm kullanıcılardan kaldırılacak:\n\n'+s.map(c=>'• '+c.Name).join('\n');
   if(s.some(c=>c.Id==='Edge')){const o=await work(()=>eng('Test-OtherBrowser'));if(!o)return;if(!o.includes(true))t+='\n\nBaşka tarayıcı bulunamadı. Önce Firefox veya Chrome kurmazsan internete giremezsin.'}
@@ -182,5 +199,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){const v=[...document.querySe
 function theme(d,quiet){S.dark=d;document.documentElement.dataset.theme=d?'dark':'light';$('#dark').checked=d;call('theme',{dark:d}).catch(()=>{});if(!quiet)save();render()}
 function setTest(v){S.test=v;$('#test').checked=v;render()}
 (async()=>{$('#kb').prepend(ic('search'));$('#kb').onclick=palette;$('#dark').onchange=e=>theme(e.target.checked);$('#test').onchange=e=>setTest(e.target.checked);$('.test').prepend(ic('flask-conical'));
-  try{const s=JSON.parse(await call('load')||'{}');if(typeof s.dark==='boolean')S.dark=s.dark;if(typeof s.quarantine==='boolean')S.quarantine=s.quarantine;if([1,2,3].includes(s.level))S.level=s.level}catch{}
+  try{const s=JSON.parse(await call('load')||'{}');if(typeof s.dark==='boolean')S.dark=s.dark;if(typeof s.quarantine==='boolean')S.quarantine=s.quarantine;if([1,2,3].includes(s.level))S.level=s.level;if(typeof s.notify==='boolean')S.notify=s.notify}catch{}
+  try{const a=await call('about');S.ver=a.version;if(a.from&&a.from!==a.version)toast(`Riva ${a.version} sürümüne güncellendi.`)}catch{}
+  const auto=()=>S.notify&&checkUpdates(true);setTimeout(auto,5000);setInterval(auto,6*36e5);
   theme(S.dark,true);await work(async()=>{await soft(loadDisk);await loadPrograms();for(const f of[loadAuto,loadQuar,loadJunk])await soft(f)})})();

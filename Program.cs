@@ -19,9 +19,19 @@ namespace Riva
             }
         }
 
+        public static readonly string Exe = Assembly.GetExecutingAssembly().Location;
+        /// <summary>Güncellemeden sonraki ilk açılışta önceki sürüm, yoksa boş.</summary>
+        public static string UpdatedFrom = "";
+
         [STAThread]
-        static void Main()
+        static void Main(string[] args)
         {
+            if (args.Length == 3 && args[0] == "--guncellendi" && Version.TryParse(args[1], out var old) && int.TryParse(args[2], out var pid))
+            {
+                UpdatedFrom = old.ToString();
+                try { using (var p = System.Diagnostics.Process.GetProcessById(pid)) p.WaitForExit(15000); } catch { /* zaten kapanmış */ }
+            }
+            System.Threading.Tasks.Task.Run(() => Updater.Clean(Exe));
             AppDomain.CurrentDomain.AssemblyResolve += (s, e) =>
             {
                 var dll = new AssemblyName(e.Name).Name;

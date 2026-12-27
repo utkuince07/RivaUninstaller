@@ -1,0 +1,12 @@
+[
+ {"surum": "2.1.0", "tarih": "2026-12-27", "notlar": [
+  "Program kendini güncelliyor: yeni sürüm çıkınca haber verir, tek düğmeyle indirir, doğrular ve yeniden açılır",
+  "Yeni Güncelleme sayfası: sürüm notları, elle denetleme ve haber vermeyi kapatma"]},
+ {"surum": "2.0.2", "tarih": "2026-12-27", "notlar": [
+  "Pencere artık ekranın ortasında açılıyor ve küçük ekranlarda taşmıyor"]},
+ {"surum": "2.0.1", "tarih": "2026-12-27", "notlar": [
+  "Bazı bilgisayarlarda açılışta görülen veri dizini hatası için düzeltme"]},
+ {"surum": "2.0.0", "tarih": "2026-12-27", "notlar": [
+  "Yeni arayüz: disk haritası, hızlı komut, açık ve koyu tema",
+  "Karantina: kalıntılar silinmek yerine saklanır, geri yüklenebilir"]}
+]
