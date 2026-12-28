@@ -34,8 +34,9 @@ fi
 "$BT/aapt2" compile --dir res -o "$OUT/res.zip"
 "$BT/aapt2" link "${DBG[@]}" -o "$OUT/app.apk" -I "$JAR" --manifest "$OUT/AndroidManifest.xml" -A assets "$OUT/res.zip" --min-sdk-version 26 --target-sdk-version 34 --version-code "$CODE" --version-name "$VERSION"
 echo "package com.riva.uninstaller; final class BuildInfo { static final String VERSION = \"$VERSION\", TEST_SERVER = \"$SERVER\"; }" > "$OUT/gen/BuildInfo.java"
-javac -nowarn -Xlint:-options -encoding UTF-8 -source 8 -target 8 -bootclasspath "$JAR" -classpath "$BT/core-lambda-stubs.jar:$LIB/aidl.jar:$LIB/api.jar:$LIB/provider.jar:$LIB/shared.jar" -d "$OUT/classes" $(find java "$OUT/gen" -name '*.java')
-"$BT/d8" --release --min-api 26 --lib "$JAR" --output "$OUT" $(find "$OUT/classes" -name '*.class') "$LIB"/*.jar
+javac -nowarn -Xlint:-options -encoding UTF-8 -source 8 -target 8 -sourcepath stubs -implicit:none -bootclasspath "$JAR" -classpath "$BT/core-lambda-stubs.jar:$LIB/aidl.jar:$LIB/api.jar:$LIB/provider.jar:$LIB/shared.jar" -d "$OUT/classes" $(find java "$OUT/gen" -name '*.java')
+mkdir "$OUT/stubs"; javac -nowarn -Xlint:-options -source 8 -target 8 -bootclasspath "$JAR" -d "$OUT/stubs" $(find stubs -name '*.java')
+"$BT/d8" --classpath "$OUT/stubs" --release --min-api 26 --lib "$JAR" --output "$OUT" $(find "$OUT/classes" -name '*.class') "$LIB"/*.jar
 (cd "$OUT" && zip -q app.apk classes.dex)
 "$BT/zipalign" -f -p 4 "$OUT/app.apk" "$OUT/aligned.apk"
 if [ "${DENEME:-0}" = 1 ] && [ -z "${ANDROID_KEYSTORE:-}" ]; then

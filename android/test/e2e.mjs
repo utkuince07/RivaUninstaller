@@ -68,6 +68,7 @@ try {
   const sys = await js(`(S.apps.find(a=>a.sys&&!a.core&&!a.off&&/calculator|deskclock|youtube|calendar|maps|photos|music/.test(a.pkg))||{}).pkg`); console.log('sistem uygulaması:', sys); ok('uygun sistem uygulaması var', !!sys && has(sys));
   ok('kritik uygulama Java tarafında da korunur', await js(`call('sysRemove',{pkg:'com.android.systemui'}).then(()=>false,e=>e.message.includes('gerekli'))`) && has('com.android.systemui'));
   ok('sahte paket adı reddedilir', await js(`call('sysRemove',{pkg:'com.a;id'}).then(()=>false,()=>true)`));
+  if (+sh('getprop ro.build.version.sdk') >= 37) { const o = sh(`pm uninstall --user 0 ${sys}; true`); console.log('pm:', o); ok('Android 17 pm komutunu reddediyor', o.includes('only root') && has(sys)); }
   await js(`sysRemove(S.apps.find(a=>a.pkg==='${sys}'));1`); await until('onay', async () => (await text('.sheet')).includes('tamamen kaldırılsın')); await js(`document.querySelector('.sheet .red').click();1`);
   await until('sistem uygulaması sonucu', async () => (await text('.sheet')).includes('kaldırıldı')); shot('sistem-kaldirildi'); ok('sistem uygulaması kaldırıldı', !has(sys)); ok('geri getirme listesinde', await js(`S.gone.some(a=>a.pkg==='${sys}'&&a.title!==a.pkg)`));
   await js(`rivaBack();sysRestore(S.gone[0]);1`); await until('geri getirme', () => js(`S.gone.length===0&&S.apps.some(a=>a.pkg==='${sys}')`)); ok('sistem uygulaması geri geldi', has(sys));

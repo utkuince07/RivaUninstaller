@@ -134,6 +134,7 @@ public final class MainActivity extends Activity {
                     if (!apps.removable(pkg)) throw new IllegalArgumentException("Bu uygulama telefonun çalışması için gerekli olabilir, kaldırılmadı");
                     synchronized (removed) { keepRemoved(pkg, true); }   // kaldırma yarıda kesilse bile geri getirilebilsin
                     Shell.remove(MainActivity.this, pkg);
+                    if (apps.installed(pkg)) Shell.remove(MainActivity.this, pkg);   // ilk seferde yalnızca güncellemesi kalkmış olabilir
                     if (apps.installed(pkg)) throw new IllegalStateException("Android uygulamayı kaldırmadı");
                     return true;
                 case "sysRestore":

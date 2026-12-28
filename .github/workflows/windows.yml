@@ -1,7 +1,7 @@
 name: Derle ve dene
 on:
   push:
-    branches: [main]
+    branches: [main, android]
     tags: ['v*']
   pull_request:
   workflow_dispatch:
@@ -82,7 +82,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [30, 34]
+        api: ['30', '34', '37.0']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

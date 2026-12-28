@@ -1,4 +1,8 @@
 [
+ {"surum": "2.3.1", "tarih": "2026-12-28", "notlar": [
+  "Android 17: telefonla gelen uygulamalar kaldırılırken çıkan \"only root can delete system app\" hatası giderildi",
+  "Android: kaldırılamayan uygulamada neden ve ne yapılabileceği gösterilir",
+  "Windows sürümünde değişiklik yok"]},
  {"surum": "2.3.0", "tarih": "2026-12-28", "notlar": [
   "Android: telefonla gelen uygulamalar Shizuku ile bilgisayarsız tamamen kaldırılabilir ve geri getirilebilir",
   "Android: arama artık telefonla gelen uygulamaları da buluyor",
