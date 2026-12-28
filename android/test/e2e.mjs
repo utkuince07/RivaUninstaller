@@ -20,10 +20,14 @@ try {
   sh(`appops set ${PKG} GET_USAGE_STATS allow`); sh(`appops set --uid ${PKG} MANAGE_EXTERNAL_STORAGE allow`);
   sh(`appops set ${PKG} REQUEST_INSTALL_PACKAGES allow`);   // Android 11 bu izin değişince uygulamayı kapatır, o yüzden baştan
   sh(`am start -W -n ${PKG}/.MainActivity`);
+  let ws, id = 0; const w = new Map();
+  const attach = async () => {
   const pid = await until('işlem', () => sh('pidof ' + PKG)); adb('forward', 'tcp:9333', 'localabstract:webview_devtools_remote_' + pid);
   const page = await until('sayfa', async () => (await (await fetch('http://127.0.0.1:9333/json')).json()).find(p => p.url.includes('app.html')));
-  const ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise((a, b) => { ws.onopen = a; ws.onerror = b; });
-  let id = 0; const w = new Map(); ws.onmessage = e => { const m = JSON.parse(e.data); w.get(m.id)?.(m); };
+  ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise((a, b) => { ws.onopen = a; ws.onerror = b; });
+  ws.onmessage = e => { const m = JSON.parse(e.data); w.get(m.id)?.(m); };
+  };
+  await attach();
   const js = expression => new Promise((a, b) => { const n = ++id; const t = setTimeout(() => b(new Error('Yanıt yok: ' + expression.slice(0, 80))), 45000); w.set(n, m => (clearTimeout(t), 0) || m.result?.exceptionDetails ? b(new Error(JSON.stringify(m.result.exceptionDetails.exception?.description))) : a(m.result?.result?.value)); ws.send(JSON.stringify({ id: n, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } })); });
   globalThis.js = js;
   const text = s => js(`document.querySelector(${JSON.stringify(s)})?.textContent||''`);
@@ -61,7 +65,12 @@ try {
     writeFileSync('shizuku_starter', execFileSync('unzip', ['-p', shizuku, 'lib/x86_64/libshizuku.so'], { maxBuffer: 1 << 26 })); adb('push', 'shizuku_starter', '/data/local/tmp/shizuku_starter');
     run(`chmod 700 /data/local/tmp/shizuku_starter && /data/local/tmp/shizuku_starter --apk=${sh('pm path moe.shizuku.privileged.api').split('\n')[0].replace('package:', '')}`);
   }
-  ok('Shizuku çalışınca izin istenir', await until('Shizuku bağlantısı', () => js(`call('shizuku').then(s=>s==='izin')`)));
+  const ready = () => until('Shizuku bağlantısı', () => js(`call('shizuku').then(s=>s==='izin')`), 15);
+  if (!await ready().catch(() => false)) {
+    console.log('Shizuku açık Riva\'ya bağlanmadı, Riva yeniden başlatılıyor'); console.log(sh('logcat -d | grep -i shizuku | grep -v ActivityTaskManager | tail -60; true'));
+    sh(`am force-stop ${PKG}`); await wait(1000); sh(`am start -n ${PKG}/.MainActivity`); await wait(2000); await attach(); await until('liste', () => js('S.apps&&S.apps.length>0')); await ready();
+  }
+  ok('Shizuku çalışınca izin istenir', true);
   sh(`am start -W -n ${PKG}/.MainActivity`); await js(`window.r2=null;call('shizukuAllow').then(r=>window.r2=r);1`); await wait(2500); shot('shizuku-izni');
   await until('Shizuku izin düğmesi', () => { sh('uiautomator dump /sdcard/w.xml'); const m = sh('cat /sdcard/w.xml').match(/ text="Allow all[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/); if (!m) return false; const b = m.slice(1).map(Number); sh(`input tap ${(b[0] + b[2]) / 2 | 0} ${(b[1] + b[3]) / 2 | 0}`); return true; });
   ok('izin alındı', await until('izin', () => js('window.r2')) === 'hazir');

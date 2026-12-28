@@ -214,10 +214,10 @@ public final class MainActivity extends Activity {
         if (q == FILES) { event("resume", null); return; }
         if (q != DELETE || deleteId < 0) return;
         long id = deleteId; String pkg = deletePkg; deleteId = -1;
-        // Android 17 vazgeçmeyi RESULT_FIRST_USER ve DELETE_FAILED_ABORTED (-5) ile bildirir
+        // Android 17 vazgeçmeyi RESULT_FIRST_USER ile, neden vermeden bildirir; gerçek hatada neden kodu gelir
         int why = d == null ? 0 : d.getIntExtra("android.intent.extra.INSTALL_RESULT", 0);
         Log.i("Riva", "kaldırma penceresi: " + result + ", " + why);
-        boolean cancel = result == RESULT_CANCELED || result == RESULT_FIRST_USER && why == -5;
+        boolean cancel = result == RESULT_CANCELED || result == RESULT_FIRST_USER && (why == 0 || why == -5);
         // Pencerenin yanıtına değil, uygulamanın gerçekten gidip gitmediğine bakılır
         work.execute(() -> {
             boolean gone = false;
