@@ -129,6 +129,9 @@ public final class MainActivity extends Activity {
                     if (i != null) open(i); else open(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + Shell.APP)), new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + Shell.APP)));
                     return true;
                 }
+                case "restart":   // Android 17'de Shizuku, kendisi başlamadan önce açılmış uygulamalara bağlanmıyor
+                    runOnUiThread(() -> { startActivity(Intent.makeRestartActivityTask(getComponentName())); Runtime.getRuntime().exit(0); });
+                    return this;
                 case "developer": open(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS), new Intent(Settings.ACTION_DEVICE_INFO_SETTINGS)); return true;
                 case "sysRemove":
                     if (!apps.removable(pkg)) throw new IllegalArgumentException("Bu uygulama telefonun çalışması için gerekli olabilir, kaldırılmadı");

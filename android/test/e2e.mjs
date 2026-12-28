@@ -67,12 +67,12 @@ try {
   }
   const ready = () => until('Shizuku bağlantısı', () => js(`call('shizuku').then(s=>s==='izin')`), 15);
   if (!await ready().catch(() => false)) {
-    console.log('Shizuku açık Riva\'ya bağlanmadı, Riva yeniden başlatılıyor'); console.log(sh('logcat -d | grep -i shizuku | grep -v ActivityTaskManager | tail -60; true'));
-    sh(`am force-stop ${PKG}`); await wait(1000); sh(`am start -n ${PKG}/.MainActivity`); await wait(2000); await attach(); await until('liste', () => js('S.apps&&S.apps.length>0')); await ready();
+    console.log('Shizuku açık Riva\'ya bağlanmadı, Riva yeniden başlatılıyor');
+    const old = sh('pidof ' + PKG); sh(`am start -n ${PKG}/.MainActivity`); await wait(1000); js(`call('restart')`).catch(() => { }); await until('yeniden başlama', () => { const n = sh('pidof ' + PKG + '; true'); return n && n !== old; }); await wait(2000); await attach(); ok('Riva kendini yeniden başlattı', true); await until('liste', () => js('S.apps&&S.apps.length>0')); await ready();
   }
   ok('Shizuku çalışınca izin istenir', true);
   sh(`am start -W -n ${PKG}/.MainActivity`); await js(`window.r2=null;call('shizukuAllow').then(r=>window.r2=r);1`); await wait(2500); shot('shizuku-izni');
-  await until('Shizuku izin düğmesi', () => { sh('uiautomator dump /sdcard/w.xml'); const m = sh('cat /sdcard/w.xml').match(/ text="Allow all[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/); if (!m) return false; const b = m.slice(1).map(Number); sh(`input tap ${(b[0] + b[2]) / 2 | 0} ${(b[1] + b[3]) / 2 | 0}`); return true; });
+  await until('Shizuku izni', async () => { if (await js('window.r2')) return true; sh('uiautomator dump /sdcard/w.xml'); const m = sh('cat /sdcard/w.xml').match(/ text="Allow all[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/); if (!m) return false; const b = m.slice(1).map(Number); sh(`input tap ${(b[0] + b[2]) / 2 | 0} ${(b[1] + b[3]) / 2 | 0}`); await wait(700); return false; });
   ok('izin alındı', await until('izin', () => js('window.r2')) === 'hazir');
   const sys = await js(`(S.apps.find(a=>a.sys&&!a.core&&!a.off&&/calculator|deskclock|youtube|calendar|maps|photos|music/.test(a.pkg))||{}).pkg`); console.log('sistem uygulaması:', sys); ok('uygun sistem uygulaması var', !!sys && has(sys));
   ok('kritik uygulama Java tarafında da korunur', await js(`call('sysRemove',{pkg:'com.android.systemui'}).then(()=>false,e=>e.message.includes('gerekli'))`) && has('com.android.systemui'));
