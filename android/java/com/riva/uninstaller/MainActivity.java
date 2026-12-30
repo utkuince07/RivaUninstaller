@@ -91,6 +91,11 @@ public final class MainActivity extends Activity {
     }
 
     private final class Bridge {
+        /** Ayarda seçilen dil; ilk açılışta telefonun dili. Önceki sürümden gelenler Türkçe devam eder. */
+        @JavascriptInterface public String lang() {
+            String s = getPreferences(MODE_PRIVATE).getString("ayar", "");
+            return (s.isEmpty() ? java.util.Locale.getDefault().getLanguage().equals("tr") : !s.contains("\"lang\":\"en\"")) ? "tr" : "en";
+        }
         @JavascriptInterface public void post(String json) {
             try {
                 JSONObject m = new JSONObject(json), a = m.has("args") ? m.getJSONObject("args") : new JSONObject();

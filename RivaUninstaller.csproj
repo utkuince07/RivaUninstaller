@@ -7,7 +7,7 @@
     <AssemblyName>RivaUninstaller</AssemblyName>
     <Product>Riva Uninstaller</Product>
     <AssemblyTitle>Riva Uninstaller</AssemblyTitle>
-    <Version>2.3.1</Version>
+    <Version>2.4.0</Version>
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
     <DebugType>none</DebugType>

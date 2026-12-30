@@ -17,7 +17,18 @@ def pack(src):
             icons[n] = [[e.tag.split('}')[1], e.attrib] for e in ET.fromstring(re.sub(r'<!--.*?-->', '', f.read_text()))]
     used = {a or b for a, b in re.findall(r"\bic\('([a-z0-9-]+)'\)|empty\('([a-z0-9-]+)'", js)}
     assert not used - set(icons), used - set(icons)
-    return R('index.html').replace('/*FONTS*/', fonts).replace('/*STYLE*/', R('style.css')).replace('/*ICONS*/null', json.dumps(icons)).replace('/*APP*/', js)
+    en = json.loads(R('en.json')); keys = {json.loads('"' + re.sub(r'\\(?!["\\nrtu])', '', k.replace('"', '\\"') if q == "'" else k) + '"') for q, k in re.findall(r"\btr\((')((?:[^'\\]|\\.)*)'\)", js)}
+    for k in re.findall(r'\btr`((?:[^`\\]|\\.)*)`', js):   # ${...} yerine {0}, {1}
+        n, i, o = 0, 0, ''
+        while i < len(k):
+            if k[i:i + 2] == '${':
+                d, i = 1, i + 2
+                while d: d += {'{': 1, '}': -1}.get(k[i], 0); i += 1
+                o += '{%d}' % n; n += 1
+            else: o += k[i]; i += 1
+        keys.add(o)
+    assert not keys - set(en['ui']), ('İngilizcesi yok', keys - set(en['ui']))
+    return R('index.html').replace('/*FONTS*/', fonts).replace('/*STYLE*/', R('style.css')).replace('/*ICONS*/null', json.dumps(icons)).replace('/*APP*/', js.replace('/*EN*/null', json.dumps(en, ensure_ascii=False, separators=(',', ':'))))
 out = pack(here); (here / 'ui.html').write_text(out, encoding='utf-8')
 android = here.parent / 'android'; (android / 'assets').mkdir(exist_ok=True)
 (android / 'assets/app.html').write_text(pack(android / 'ui'), encoding='utf-8')

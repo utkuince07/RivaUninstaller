@@ -454,7 +454,7 @@ function Invoke-CatalogRemoval {
 # ---------------------------------------------------------------- Tüm programlar
 
 function Get-Programs {
-    $roots = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall'
+    $roots = $script:UninstallRoots
     $list = @()
     $titles = @{}
     try { foreach ($a in @(Get-StartApps -ErrorAction Stop)) { $f = "$($a.AppID)".Split('!')[0]; if (-not $titles[$f]) { $titles[$f] = $a.Name } } } catch { }
@@ -470,6 +470,8 @@ function Get-Programs {
     }
     foreach ($a in @(Get-AppxPackage -ErrorAction SilentlyContinue)) {
         if ($a.IsFramework -or $a.IsResourcePackage -or $a.NonRemovable -or "$($a.SignatureKind)" -eq 'System' -or (Test-Match $a.Name $script:CoreAppx)) { continue }
+        # Masaüstü programının sağ tık eklentisi (WinMerge, Notepad++ gibi): ayrı program değildir, kendi kaldırıcısı onu da siler
+        try { if ([IO.File]::ReadAllText("$($a.InstallLocation)\AppxManifest.xml") -match 'AllowExternalContent>\s*true') { continue } } catch { }
         $title = $titles["$($a.PackageFamilyName)"]
         $list += [pscustomobject]@{ Name = $a.Name; Title = $(if ($title) { "$title" } else { $a.Name }); Location = "$($a.InstallLocation)"; Broken = $false; Publisher = ("$($a.Publisher)" -replace '^CN=([^,]+).*$', '$1'); Version = "$($a.Version)"; Kind = 'Mağaza'
             Folder = ''; Uninstall = ''; Quiet = ''; Key = ''; KeyName = ''; Icon = ''; SizeKB = [long]0; Date = '' }
@@ -937,7 +939,7 @@ function Complete-InstallTrace {
         $data = [pscustomobject]@{ Program = $name; Key = "$($prog.Key)"; Date = $lines[1]; Items = $items }
         [IO.File]::WriteAllText("$script:TraceDir\$id.json", (ConvertTo-Json $data -Depth 4 -Compress))
     }
-    Remove-Item -LiteralPath $wait -Force -ErrorAction Stop
+    if ($items.Count) { Remove-Item -LiteralPath $wait -Force -ErrorAction Stop }   # boşsa kurulum bitmemiştir, takip sürer
     Write-Log "Kurulum takibi bitti: $name, $($items.Count) iz"
     [pscustomobject]@{ Id = $id; Program = $name; Count = $items.Count; Items = $items }
 }
@@ -963,10 +965,10 @@ function Test-TraceItem {
 
 function Get-InstallTraces {
     $wait = "$script:TraceDir\bekleyen.txt"
-    if (Test-Path -LiteralPath $wait) { $l = @([IO.File]::ReadLines($wait) | Select-Object -First 2); [pscustomobject]@{ Id = 'bekleyen'; Program = $(if ($l[0]) { [IO.Path]::GetFileName($l[0]) } else { '' }); Key = ''; Date = $l[1]; Count = 0; Left = 0; Installed = $false } }
+    if (Test-Path -LiteralPath $wait) { $l = @([IO.File]::ReadLines($wait) | Select-Object -First 2); [pscustomobject]@{ Id = 'bekleyen'; Program = $(if ($l[0]) { [IO.Path]::GetFileName($l[0]) } else { '' }); Key = ''; Date = $l[1]; Count = 0; Items = @(); Left = 0; Installed = $false } }
     foreach ($f in @(Get-ChildItem -LiteralPath $script:TraceDir -Filter *.json -ErrorAction SilentlyContinue)) {
         $t = Read-InstallTrace $f.BaseName
-        if ($t) { [pscustomobject]@{ Id = $t.Id; Program = $t.Program; Key = $t.Key; Date = $t.Date; Count = $t.Items.Count; Left = @($t.Items | Where-Object { Test-TraceItem $_ }).Count; Installed = [bool]($t.Key -and (Test-Path -LiteralPath $t.Key)) } }
+        if ($t) { [pscustomobject]@{ Id = $t.Id; Program = $t.Program; Key = $t.Key; Date = $t.Date; Count = $t.Items.Count; Items = $t.Items; Left = @($t.Items | Where-Object { Test-TraceItem $_ }).Count; Installed = [bool]($t.Key -and (Test-Path -LiteralPath $t.Key)) } }
     }
 }
 

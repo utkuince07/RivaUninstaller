@@ -73,15 +73,16 @@ final class Updater {
                 JSONObject a = as.getJSONObject(k);
                 long size = a.optLong("size");
                 if (!a.optString("name").equals(FILE) || !a.optString("digest").matches("sha256:[0-9a-f]{64}") || size <= 0 || size > MAX) continue;
-                JSONArray notes = new JSONArray();
+                JSONArray notes = new JSONArray(), notesEn = new JSONArray(), into = notes;   // "### English" başlığından sonrası İngilizce
                 for (String s : r.isNull("body") ? new String[0] : r.optString("body").split("\\r?\\n")) {
                     s = s.trim();
+                    if (s.matches("#+ English")) into = notesEn;
                     if (s.isEmpty() || s.startsWith("#") || s.contains("Full Changelog")) continue;
                     s = s.replaceFirst("^[-*•]+\\s*", "");
-                    if (notes.length() < 40) notes.put(s.length() > 400 ? s.substring(0, 400) + "…" : s);
+                    if (into.length() < 40) into.put(s.length() > 400 ? s.substring(0, 400) + "…" : s);
                 }
                 String v = tag.substring(1), d = r.optString("published_at");
-                l.add(new JSONObject().put("version", v).put("date", d.length() >= 10 ? d.substring(0, 10) : "").put("size", size).put("sha", a.getString("digest").substring(7)).put("notes", notes).put("newer", compare(v, current) > 0));
+                l.add(new JSONObject().put("version", v).put("date", d.length() >= 10 ? d.substring(0, 10) : "").put("size", size).put("sha", a.getString("digest").substring(7)).put("notes", notes).put("notesEn", notesEn).put("newer", compare(v, current) > 0));
             }
         }
         l.sort((a, b) -> compare(b.optString("version"), a.optString("version")));

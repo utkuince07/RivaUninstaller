@@ -27,7 +27,7 @@ namespace Riva
 
         public sealed class Release
         {
-            public Version Version; public string Date, Sha; public long Size; public List<string> Notes;
+            public Version Version; public string Date, Sha; public long Size; public List<string> Notes, NotesEn;
         }
 
         public static Version Current { get { return typeof(Updater).Assembly.GetName().Version; } }
@@ -83,10 +83,13 @@ namespace Riva
                 long size = Convert.ToInt64(a["size"]);
                 if (size <= 0 || size > MaxFile) continue;
                 var date = S(r, "published_at");
-                list.Add(new Release { Version = new Version(S(r, "tag_name").Substring(1) + ".0"), Date = date.Length >= 10 ? date.Substring(0, 10) : "", Sha = S(a, "digest").Substring(7).ToLowerInvariant(), Size = size, Notes = Notes(S(r, "body")) });
+                list.Add(new Release { Version = new Version(S(r, "tag_name").Substring(1) + ".0"), Date = date.Length >= 10 ? date.Substring(0, 10) : "", Sha = S(a, "digest").Substring(7).ToLowerInvariant(), Size = size, Notes = Notes(English.Split(S(r, "body"))[0]), NotesEn = Notes(English.Split(S(r, "body") + "\n### English\n", 3)[1]) });
             }
             return list.OrderByDescending(x => x.Version).ToList();
         }
+
+        /// <summary>Sürüm açıklamasında önce Türkçe, "### English" başlığından sonra İngilizce notlar bulunur.</summary>
+        static readonly Regex English = new Regex(@"^#+ English\s*$", RegexOptions.Multiline | RegexOptions.CultureInvariant);
 
         static List<string> Notes(string body)
         {

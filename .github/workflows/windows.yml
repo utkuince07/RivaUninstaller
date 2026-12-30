@@ -173,6 +173,7 @@ jobs:
           # Program etiketteki sürümle exe'nin sürümü aynı değilse güncellemeyi reddeder
           test "v$(grep -oP '(?<=<Version>)[^<]+' RivaUninstaller.csproj)" = "$TAG" || { echo "::error::Etiket $TAG, projedeki sürümle aynı değil"; exit 1; }
           jq -r --arg v "${TAG#v}" '.[] | select(.surum==$v) | .notlar[] | "- " + .' site/surumler.json > notlar.md
+          { printf '\n### English\n\n'; jq -r --arg v "${TAG#v}" '.[] | select(.surum==$v) | .notes[] | "- " + .' site/surumler.json; } >> notlar.md
           FILES=(RivaUninstaller.exe)
           if [ -n "$KEYSTORE_B64" ] && [ -n "$ANDROID_KEYSTORE_PASS" ]; then
             export ANDROID_KEYSTORE="$RUNNER_TEMP/riva.keystore"

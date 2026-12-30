@@ -75,7 +75,7 @@ namespace Riva
                     return new Dictionary<string, object> { { "name", drive.Name.TrimEnd('\\') }, { "total", drive.TotalSize }, { "free", drive.TotalFreeSpace } };
                 case "updates":
                     releases = await Task.Run(() => Updater.Fetch());
-                    return new Dictionary<string, object> { { "releases", releases.Select(r => new Dictionary<string, object> { { "version", r.Version.ToString(3) }, { "date", r.Date }, { "size", r.Size }, { "notes", r.Notes }, { "newer", r.Version > Updater.Current } }).ToList() } };
+                    return new Dictionary<string, object> { { "releases", releases.Select(r => new Dictionary<string, object> { { "version", r.Version.ToString(3) }, { "date", r.Date }, { "size", r.Size }, { "notes", r.Notes }, { "notesEn", r.NotesEn }, { "newer", r.Version > Updater.Current } }).ToList() } };
                 case "about": return new Dictionary<string, object> { { "version", Updater.Current.ToString(3) }, { "from", Program.UpdatedFrom } };
                 case "update":
                     // Yalnızca denetlenmiş listedeki en yeni sürüm kurulur; eskiye dönülmez

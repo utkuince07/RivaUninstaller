@@ -99,6 +99,10 @@ label.f{display:grid;gap:6px;font-weight:560}
 .done{display:flex;gap:14px;align-items:center;margin-bottom:16px}.done svg{width:30px;height:30px;color:var(--acc)}.done.bad svg{color:var(--amber)}
 .toast{position:fixed;left:calc(50% + 118px);top:22px;translate:-50% 0;pointer-events:none;background:var(--ink);color:var(--bg);padding:13px 18px;border-radius:12px;font-weight:560;box-shadow:var(--shadow);z-index:70;animation:in .2s;max-width:400px}
 .pal{align-items:start;padding-top:12vh}.pal .dlg{width:min(600px,100%);max-height:62vh;overflow:hidden}.pal input{background:none;border:0;outline:0;font-size:18px;padding:20px 24px;border-bottom:1px solid var(--line)}
-.pres{overflow:auto;padding:8px}.pi{display:flex;gap:13px;align-items:center;padding:9px 14px;border-radius:10px;width:100%;text-align:left}.pi[aria-selected=true]{background:var(--tint)}.pi .el{flex:1}.pi .ic{width:28px;height:28px;border-radius:7px;font-size:13px}.pi .ic img{width:24px;height:24px}
+.pres{overflow:auto;padding:8px}.pi{display:flex;gap:13px;align-items:center;padding:9px 14px;border-radius:10px;width:100%;text-align:left}.pi[aria-selected=true]{background:var(--tint)}.pi .el{flex:1}.pi .ic{width:28px;height:28px;border-radius:7px;font-size:13px}.pi .ic img{width:24px;height:24px} 
+.lrow .btn{flex:none}.lrow>.sz{flex:0 0 92px!important;text-align:right}.lock{width:46px;display:grid;place-items:center;color:var(--dim)}.lrow .ic svg{width:20px;height:20px}
+.upd .acts{position:static;margin:0;padding:0;background:none;flex:none}.upi.pulse{animation:pul 1.6s ease-in-out infinite alternate}@keyframes pul{to{box-shadow:0 0 0 9px var(--tint)}}
+.rem{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.lng{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;color:var(--dim);text-align:left}.lng:hover{background:var(--up);color:var(--ink)}.lng svg{width:17px;height:17px}
 @media(max-width:1120px){body{grid-template-columns:208px 1fr}.page{padding:22px}.over{grid-template-columns:minmax(0,1fr) 264px}.split{grid-template-columns:minmax(0,1fr) 270px}.row{grid-template-columns:20px 36px minmax(0,1fr) 92px}.row>:nth-child(5){display:none}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}.bar::after{width:100%}}
