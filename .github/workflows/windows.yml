@@ -76,6 +76,32 @@ jobs:
         with:
           name: RivaUninstaller
           path: out/RivaUninstaller.exe
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Derle
+        run: dotnet build RivaUninstaller.csproj -c Release -o out
+      - name: Denenecek programlar
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir kurulum
+          gh release download -R notepad-plus-plus/notepad-plus-plus -p 'npp.*.Installer.x64.exe' -D kurulum
+          gh release download -R WinMerge/winmerge -p 'WinMerge-*-x64-Setup.exe' -D kurulum
+          gh release download -R gerardog/gsudo -p '*x64.msi' -D kurulum
+          ls -l kurulum; cd test; npm i --no-save --no-audit --no-fund playwright-core
+      - name: Gerçek programlarla dene
+        run: node test/windows.mjs "$PWD\out\RivaUninstaller.exe" "$PWD\kurulum"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kanit-windows
+          path: kanit-windows
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -123,7 +149,7 @@ jobs:
           path: kanit-android
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build, android]
+    needs: [build, windows, android]
     runs-on: ubuntu-latest
     permissions:
       contents: write
