@@ -3,10 +3,10 @@
 Çıktı: winget/cikti/ ve microsoft/winget-pkgs deposuna tarayıcıdan ekleme bağlantıları."""
 import json, os, pathlib, re, sys, urllib.parse, urllib.request
 REPO, ID, SCHEMA = 'utkuince07/RivaUninstaller', 'utkuince07.RivaUninstaller', '1.10.0'
-tag = 'tags/v' + sys.argv[1] if len(sys.argv) > 1 else 'latest'
-q = urllib.request.Request(f'https://api.github.com/repos/{REPO}/releases/{tag}', headers={'User-Agent': 'RivaUninstaller'})
+q = urllib.request.Request(f'https://api.github.com/repos/{REPO}/releases?per_page=20', headers={'User-Agent': 'RivaUninstaller'})
 if os.environ.get('GH_TOKEN'): q.add_header('Authorization', 'Bearer ' + os.environ['GH_TOKEN'])
-r = json.load(urllib.request.urlopen(q)); ver = r['tag_name'][1:]
+has = lambda r: any(a['name'] == 'RivaUninstaller.exe' for a in r['assets'])   # yeni açılan sürümün dosyaları testlerden sonra gelir
+r = next(r for r in json.load(urllib.request.urlopen(q)) if has(r) and not r['draft'] and not r['prerelease'] and (len(sys.argv) < 2 or r['tag_name'] == 'v' + sys.argv[1])); ver = r['tag_name'][1:]
 exe = next(a for a in r['assets'] if a['name'] == 'RivaUninstaller.exe'); sha = exe['digest'].removeprefix('sha256:').upper()
 assert re.fullmatch('[0-9A-F]{64}', sha) and re.fullmatch(r'\d+\.\d+\.\d+', ver)
 def doc(kind, body): return f'# yaml-language-server: $schema=https://aka.ms/winget-manifest.{kind}.{SCHEMA}.schema.json\n\nPackageIdentifier: {ID}\nPackageVersion: {ver}\n{body.strip()}\nManifestType: {kind}\nManifestVersion: {SCHEMA}\n'
