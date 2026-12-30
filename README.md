@@ -76,6 +76,6 @@ python3 ui/build.py node_modules
 ## Yeni sürüm çıkarma
 
 1. `RivaUninstaller.csproj` içindeki sürümü artır, `site/surumler.json` başına notlarını ekle (`notlar` Türkçe, `notes` İngilizce), `ui/build.py` çalıştır.
-2. GitHub'da aynı numarayla (`v2.1.0` gibi) bir sürüm yayımla. Ön sürümler kullanıcılara bildirilmez.
+2. GitHub'da aynı numarayla (`v2.1.0` gibi) bir **ön sürüm** (pre-release) yayımla. Kullanıcılara bildirilmez; denemeler geçip dosyalar eklenince iş akışı onu son sürüm yapar.
 
 `v` ile başlayan bir etiket gönderilince exe Windows'ta gerçek programlarla, APK Android 11, 14 ve 17 emülatörlerinde denenir, sonra ikisi birlikte yayımlanır.

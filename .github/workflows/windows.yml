@@ -188,3 +188,5 @@ jobs:
           # Açıklama boş bırakıldıysa sürüm notlarını yaz; program bunları Güncelleme sayfasında gösterir
           [ -n "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body)" ] || gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file notlar.md
           gh release upload "$TAG" "${FILES[@]}" SHA256.txt "ekran.png#Windows test ekranı" --repo "$GITHUB_REPOSITORY" --clobber
+          # Ön sürüm olarak açılır; dosyalar yerine gelince "son sürüm" olur. Böylece denemeler sürerken sitedeki indirme düğmeleri eski sürümü verir
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --prerelease=false --latest
