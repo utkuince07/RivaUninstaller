@@ -123,7 +123,7 @@ try {
   await page.getByRole('button', { name: 'riva-buyuk.mp4 dosyasını sil' }).click(); await B(/^Sil$/).click(); await idle(); await wait(1500); await shot('buyuk-sil'); ok(!existsSync(V), 'Dosya silindi'); ok(ps("@((New-Object -ComObject Shell.Application).Namespace(10).Items() | Where-Object { $_.Name -like 'riva-buyuk*' }).Count") === '1', 'Geri Dönüşüm Kutusu\'nda duruyor'); ps(`Remove-Item '${V2}'`);
 
   console.log('== Hatırlatma');
-  const HC = process.env.ProgramData + '\\RivaUninstaller\\Hatirlatici\\RivaUninstaller.exe', task = () => ps("$t=Get-ScheduledTask -TaskPath '\\Riva\\' -TaskName Hatirlatma -EA 0; if($t){$t.Actions[0].Execute+' '+$t.Actions[0].Arguments+' '+$t.Principal.RunLevel}");
+  const HC = process.env.ProgramData + '\\RivaUninstaller\\Hatirlatici\\RivaUninstaller.exe', task = () => ps("$t=Get-ScheduledTask -TaskPath '\\Riva\\' -TaskName Hatirlatma -EA 0; if($t){$t.Actions[0].Execute+' '+$t.Actions[0].Arguments+' '+$t.Principal.RunLevel}; exit 0");
   await S('go("programs","old")'); await page.getByLabel('Dört haftada bir hatırlat').click(); await until(() => S('S.remind'), 60000, 'hatırlatma'); ok(task() === HC + ' --hatirlat Highest' && existsSync(HC), 'Görev korunan kopyayı gösteriyor', task()); await shot('hatirlatma');
   ok(!/Users|Everyone|Authenticated/.test(ps(`[IO.File]::GetAccessControl('${HC}').GetAccessRules($true,$true,[Security.Principal.NTAccount]) | Where-Object { $_.AccessControlType -eq 'Allow' -and "$($_.FileSystemRights)" -match 'Write|Modify|FullControl' } | ForEach-Object { "$($_.IdentityReference)" }`)), 'Kopyayı yalnızca yönetici değiştirebilir');
   ps(`mkdir '${D}','C:\\Windows\\Prefetch' -Force | Out-Null; Copy-Item C:\\Windows\\System32\\where.exe '${D}\\rivadeneme.exe'; $k='${UN}\\RivaDeneme';New-Item $k -Force|Out-Null;New-ItemProperty $k DisplayName -Value 'Riva Deneme 1.2' -Force|Out-Null;New-ItemProperty $k InstallLocation -Value '${D}' -Force|Out-Null; Set-Content C:\\Windows\\Prefetch\\RIVADENEME.EXE-1A2B3C4D.pf x; (Get-Item C:\\Windows\\Prefetch\\RIVADENEME.EXE-1A2B3C4D.pf).LastWriteTime=(Get-Date).AddDays(-200)`);
@@ -133,7 +133,7 @@ try {
   await page.getByLabel('Dört haftada bir hatırlat').click(); await until(() => S('!S.remind'), 60000, 'hatırlatma kapatma'); ok(!task() && !existsSync(HC), 'Kapatınca görev ve kopya silindi');
 
   console.log('== İngilizcede Türkçe kalan yazı');
-  await page.locator('#lng').click(); await wait(1500); await until(() => S('en'), 30000, 'İngilizce'); await idle(); const mine = new Set(await S('S.programs.map(p=>p.title)'));
+  await page.locator('#lng').click(); await wait(1500); await until(() => S('en&&S.programs&&S.programs.length>0'), 90000, 'İngilizce'); await idle(); const mine = new Set(await S('S.programs.map(p=>p.title)'));
   for (const p of ['home', 'programs', 'trace', 'windows', 'force', 'startup', 'junk', 'big', 'quar']) { await S(`go("${p}")`); await idle(); const x = (await page.evaluate(() => [...document.querySelectorAll('body *')].filter(e => !e.children.length && !/SCRIPT|STYLE/.test(e.tagName)).map(e => e.textContent))).filter(t => /[çğıöşüÇĞİÖŞÜ]/.test(t) && !mine.has(t) && t !== 'Türkçe'); ok(!x.length, 'İngilizce: ' + p, x.join(' | ')); await shot('en-' + p); }
 } catch (e) { ok(false, 'Deneme yarıda kaldı', e.stack); if (page) { await page.screenshot({ path: OUT + '/hata.png' }).catch(() => {}); console.log(await page.evaluate(() => document.body.innerText).catch(() => '')); } }
 app.kill();
