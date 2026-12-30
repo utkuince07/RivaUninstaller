@@ -303,7 +303,8 @@
   "Bundan sonra dur": "Stop after this one",
   "Açık olan bitince durulacak.": "Riva will stop when the current one finishes.",
   "Bir kez sorulur. Programlar sırayla kaldırılır, kalıntılar sonda tek listede gösterilir.": "You are asked once. Programs are uninstalled one after another, then all leftovers appear in one list.",
-  "Riva'yı winget ile kurdun. Güncellemek için Riva'yı kapat, Terminal'de bu komutu çalıştır. Yeni sürüm winget'e birkaç gün geç gelebilir.": "You installed Riva with winget. To update, close Riva and run this command in Terminal. A new version can reach winget a few days late."
+  "Riva'yı winget ile kurdun. Güncellemek için Riva'yı kapat, Terminal'de bu komutu çalıştır. Yeni sürüm winget'e birkaç gün geç gelebilir.": "You installed Riva with winget. To update, close Riva and run this command in Terminal. A new version can reach winget a few days late.",
+  "Bazı adımlar atlandı, nedenleri aşağıdaki listede.": "Some steps were skipped. The reasons are in the list below."
  },
  "motor": {
   "Klasör": "Folder",

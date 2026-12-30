@@ -16,7 +16,8 @@ Windows ve Android için program kaldırıcı. Programı kaldırır, geride kala
 - **Microsoft uygulamaları:** Edge, Copilot, OneDrive, Xbox gibi uygulamaları kaldırır ve geri gelmelerini engellemeye çalışır.
 - **Zorla kaldırma:** Kaldırıcısı bozuk veya listede olmayan programlar için.
 - **Kurulum takibi:** Kurulumdan önceki ve sonraki hali karşılaştırır, eklenen klasör, kayıt, hizmet ve kısayolları not eder. Kaldırırken bunlar da aranır.
-- **Büyük dosyalar:** 100 MB'tan büyük dosyaları sıralar. Kişisel dosyalar Geri Dönüşüm Kutusu'na gönderilebilir, program ve sistem dosyaları kilitlidir.
+- **Toplu kaldırma:** Birkaç program seçince bir kez sorar, hepsini sırayla kaldırır, kalıntıları sonda tek listede gösterir.
+- **Büyük dosyalar:** Windows'ta 100 MB'tan (telefonda 50 MB'tan) büyük dosyaları sıralar. Kişisel dosyalar Geri Dönüşüm Kutusu'na gönderilebilir, program ve sistem dosyaları kilitlidir.
 - **Hatırlatma:** İstersen dört haftada bir, 3 aydır açılmayan programları Windows bildirimiyle haber verir. Kapalı gelir.
 - **Dil:** Türkçe ve İngilizce.
 - **Başlangıç ve temizlik:** Açılışta çalışanları kapatır, geçici dosyaları siler.
@@ -79,3 +80,5 @@ python3 ui/build.py node_modules
 2. GitHub'da aynı numarayla (`v2.1.0` gibi) bir **ön sürüm** (pre-release) yayımla. Kullanıcılara bildirilmez; denemeler geçip dosyalar eklenince iş akışı onu son sürüm yapar.
 
 `v` ile başlayan bir etiket gönderilince exe Windows'ta gerçek programlarla, APK Android 11, 14 ve 17 emülatörlerinde denenir, sonra ikisi birlikte yayımlanır.
+
+3. winget: sürüm yayımlandıktan sonra `python3 winget/hazirla.py` dosyaları `winget/cikti/` içine yazar ve [winget-pkgs](https://github.com/microsoft/winget-pkgs) deposuna ekleme bağlantılarını verir. Dosyalar her derlemede gerçek Windows'ta kurulup kaldırılarak denenir. winget ile kurulan Riva kendini güncellemez, komutu gösterir.

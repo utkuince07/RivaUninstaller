@@ -152,5 +152,7 @@
  "Bir kez sorar, kalıntılar tek listede": "Asks once, all leftovers in one list",
  "Her biri için Android onay ister": "Android asks to confirm each one",
  "100 MB'tan büyükler": "Over 100 MB",
- "50 MB'tan büyükler": "Over 50 MB"
+ "50 MB'tan büyükler": "Over 50 MB",
+ "Büyük dosyaları bul": "Find large files",
+ "50 MB'tan büyük video ve indirilenler": "Videos and downloads over 50 MB"
 }

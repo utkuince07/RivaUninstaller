@@ -165,21 +165,22 @@ const leftRow=(x,upd)=>h('label.lo',null,h('input.ck',{type:'checkbox',checked:x
 const BST={wait:['clock',tr('Sırada')],run:['loader-circle',tr('Kaldırılıyor')],gone:['circle-check',tr('Kaldırıldı')],bare:['unplug',tr('Kaldırıcısı bozuk, kalıntıları aranacak')],stay:['triangle-alert',tr('Hâlâ kurulu')],skip:['circle-minus',tr('Kaldırılmadı')],swept:['circle-check',tr('Kalıntıları kaldırıldı')]};
 function batch(list){return new Promise(res=>{
   const R=list.map(p=>({p,st:p.Broken&&!isStore(p)?'bare':'wait',left:[]})),rows=h('div.brs',{role:'list'}),body=h('div.db'),foot=h('div.df'),steps=h('div.steps'),sub=h('p.dim',{role:'status'}),names=[tr('Seçenekler'),tr('Kaldırma'),tr('Kalıntılar'),tr('Sonuç')];
-  let rp=true,running=false,stop=false,changed=false;const log=newLog();sink=null;
+  let rp=true,running=false,stop=false,changed=false,kept=false;const log=newLog();sink=null;
   const m=modal('',h('div.dh',null,h('div.ic',null,ic('layers')),h('div',null,h('h2',null,tr`${R.length} programı kaldır`),sub)),steps,body,foot);
   const end=()=>{if(running)return;sink=null;m.close();res();if(changed)refreshAll()};m.v.onEsc=end;
   const step=(k,s)=>{sub.textContent=s;steps.replaceChildren(...names.map((x,n)=>h('div'+(n<=k?'.on':''),{'aria-current':n===k?'step':null},x)))};
   const draw=()=>rows.replaceChildren(...R.map(r=>h('div.br.'+r.st,{role:'listitem'},app(r.p),h('b.el',null,r.p.title),h('span',null,ic(BST[r.st][0]),BST[r.st][1]))));
   const show=()=>{body.replaceChildren(rows,log);sink=log;draw();const e=$('.br.run',rows);if(e)e.scrollIntoView({block:'nearest'})};
   const bar=async f=>{running=true;busy++;$('.bar').classList.add('on');try{await f()}catch(e){addLog('- [HATA] '+e.message)}finally{running=false;if(!--busy)$('.bar').classList.remove('on')}};
-  const finish=t=>{const st=h('div');R.forEach(r=>{if(r.st==='bare'||r.st==='wait')r.st='skip'});draw();body.replaceChildren(st,rows,log);const n=R.filter(r=>r.st==='gone'||r.st==='swept').length;result(st,log,t||tr`${n} program kaldırıldı`);
-    if(R.some(r=>r.st==='stay'))st.append(h('p.dim',{style:{marginBottom:'14px'}},tr('Hâlâ kurulu olanların kalıntılarına dokunulmadı. Kaldırıcısını iptal ettiysen yeniden dene, bozuksa Zorla kaldır\'ı kullan.')));
-    step(3,S.quarantine?tr('Kalıntıları Karantina sayfasından geri alabilirsin.'):'');foot.replaceChildren(btn('pri','',tr('Kapat'),end));foot.lastChild.focus()};
+  const finish=t=>{const st=h('div');R.forEach(r=>{if(r.st==='bare'||r.st==='wait')r.st='skip'});draw();body.replaceChildren(st,rows,log);const n=R.filter(r=>r.st==='gone'||r.st==='swept').length,stay=R.some(r=>r.st==='stay'),part=log.bad&&!t;if(stay||t)log.bad=true;result(st,log,t||tr`${n} program kaldırıldı`);
+    if(part)st.append(h('p.dim',{style:{marginBottom:'14px'}},tr('Bazı adımlar atlandı, nedenleri aşağıdaki listede.')));
+    if(stay)st.append(h('p.dim',{style:{marginBottom:'14px'}},tr('Hâlâ kurulu olanların kalıntılarına dokunulmadı. Kaldırıcısını iptal ettiysen yeniden dene, bozuksa Zorla kaldır\'ı kullan.')));
+    step(3,kept?tr('Kalıntıları Karantina sayfasından geri alabilirsin.'):'');foot.replaceChildren(btn('pri','',tr('Kapat'),end));foot.lastChild.focus()};
   const pick=()=>{const L=R.filter(r=>r.left.length),all=()=>L.flatMap(r=>r.left);step(2,tr`${all().length} kalıntı bulundu. İşaretsiz gelenler kişisel ayar veya veri içerebilir.`);
     const go=btn('red','trash-2','',async()=>{const k=all().filter(x=>x.on).length;if(!S.quarantine&&!S.test&&!await ask(tr('Kalıcı olarak silinsin mi?'),tr`${k} öğe karantinaya alınmadan silinecek. Klasörler geri getirilemez.`,tr('Kalıcı sil'),true))return;
       save();changed=!S.test;show();step(2,S.quarantine?tr('Karantinaya alınıyor'):tr('Siliniyor'));foot.replaceChildren(h('span.dim.l',null,tr('Pencereyi kapatma')));
       await bar(async()=>{for(const r of L){const items=r.left.filter(x=>x.on).map(x=>({Type:x.Type,Target:x.Target}));if(!items.length)continue;addLog('- === '+r.p.title+' ===');
-        try{await eng('Remove-Leftovers',{Items:items,Quarantine:S.quarantine,ProgramName:r.p.title});if(r.st==='bare')r.st='swept'}catch(e){addLog('- [HATA] '+e.message)}draw()}});finish()});
+        try{await eng('Remove-Leftovers',{Items:items,Quarantine:S.quarantine,ProgramName:r.p.title});kept=S.quarantine&&!S.test;if(r.st==='bare')r.st='swept'}catch(e){addLog('- [HATA] '+e.message)}draw()}});finish()});
     const upd=()=>{const k=all().filter(x=>x.on).length;go.disabled=!k;go.lastChild.textContent=S.quarantine?tr`${k} öğeyi karantinaya al`:tr`${k} öğeyi kalıcı sil`;go.className='btn '+(S.quarantine?'pri':'red')};
     const list=()=>{body.replaceChildren(...L.map(r=>h('section.grp',null,h('h3',null,app(r.p),h('span.el',null,r.p.title)),r.left.map(x=>leftRow(x,upd)))),h('div',{style:{marginTop:'16px'}},sw(tr('Karantinaya al (sonra geri alabilirsin)'),S.quarantine,e=>{S.quarantine=e.target.checked;upd()})));upd()};
     list();const mark=v=>{all().forEach(x=>x.on=v);list()};foot.replaceChildren(h('div.l',null,btn('','',tr('Tümünü seç'),()=>mark(true)),btn('','',tr('Hiçbiri'),()=>mark(false))),btn('','',tr('Silmeden bitir'),()=>{sink=log;finish()}),go);go.focus()};
