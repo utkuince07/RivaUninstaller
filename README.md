@@ -81,4 +81,4 @@ python3 ui/build.py node_modules
 
 `v` ile başlayan bir etiket gönderilince exe Windows'ta gerçek programlarla, APK Android 11, 14 ve 17 emülatörlerinde denenir, sonra ikisi birlikte yayımlanır.
 
-3. winget: sürüm yayımlandıktan sonra `python3 winget/hazirla.py` dosyaları `winget/cikti/` içine yazar ve [winget-pkgs](https://github.com/microsoft/winget-pkgs) deposuna ekleme bağlantılarını verir. Dosyalar her derlemede gerçek Windows'ta kurulup kaldırılarak denenir. winget ile kurulan Riva kendini güncellemez, komutu gösterir.
+3. winget: sürüm yayımlandıktan sonra `python3 winget/hazirla.py` dosyaları `winget/cikti/` içine yazar, [winget-pkgs](https://github.com/microsoft/winget-pkgs) deposuna ekleme adımlarını [winget/BASVURU.md](winget/BASVURU.md) içine koyar. Dosyalar her derlemede gerçek Windows'ta kurulup kaldırılarak denenir. winget ile kurulan Riva kendini güncellemez, komutu gösterir.

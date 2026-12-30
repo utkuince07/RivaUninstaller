@@ -53,7 +53,22 @@ out = pathlib.Path(__file__).parent / 'cikti'; out.mkdir(exist_ok=True)
 for f in out.glob('*.yaml'): f.unlink()
 folder = f"manifests/{ID[0].lower()}/{ID.replace('.', '/')}/{ver}"
 print(ID, ver, sha)
+links = []
 for k, (n, t) in enumerate(files.items()):
     (out / n).write_text(t, encoding='utf-8', newline='\n')
-    base = 'microsoft/winget-pkgs/new/master' if k == 0 else 'KULLANICI/winget-pkgs/new/DAL'
-    print(f'{k + 1}. https://github.com/{base}?' + urllib.parse.urlencode({'filename': f'{folder}/{n}', 'value': t}))
+    base = 'microsoft/winget-pkgs/new/master' if k == 0 else 'utkuince07/winget-pkgs/new/patch-1'
+    links.append(f'https://github.com/{base}?' + urllib.parse.urlencode({'filename': f'{folder}/{n}', 'value': t}))
+pr = 'https://github.com/microsoft/winget-pkgs/compare/master...utkuince07:winget-pkgs:patch-1?expand=1'
+(out.parent / 'BASVURU.md').write_text(f"""# Riva {ver} için winget başvurusu
+
+Bu sayfayı `winget/hazirla.py` üretir. Bağlantıları sırayla aç; dosya adı ve içeriği dolu gelir, hiçbir şeyi değiştirme.
+
+1. [Birinci dosya]({links[0]}): GitHub isterse **Fork this repository**'ye bas. Sonra **Commit changes** ve **Propose changes**. Açılan sayfada henüz **Create pull request**'e basma, buraya dön.
+2. [İkinci dosya]({links[1]}): **Commit changes**, "Commit directly to the patch-1 branch" seçili kalsın.
+3. [Üçüncü dosya]({links[2]}): aynı şekilde.
+4. [Dördüncü dosya]({links[3]}): aynı şekilde.
+5. [Başvuruyu gönder]({pr}): dört dosyanın da listede olduğunu gör, başlığa `New package: {ID} version {ver}` yaz, **Create pull request**'e bas.
+
+İkinci bağlantı 404 verirse dalın adı `patch-1` değildir; birinci adımda GitHub'ın gösterdiği dal adına bak.
+""", encoding='utf-8')
+print('winget/BASVURU.md yazıldı')
