@@ -104,7 +104,7 @@ jobs:
           path: kanit-windows
   android:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 12   # normalde 4 dakika; takılan emülatör yayını bekletmesin
     strategy:
       fail-fast: false
       matrix:
