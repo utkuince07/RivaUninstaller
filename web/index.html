@@ -2,7 +2,7 @@
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Riva Uninstaller: Windows ve Android için kaldırıcı</title>
 <meta name="description" content="Windows ve Android için ücretsiz kaldırıcı. Programı kaldırır, geride kalanları bulup karantinaya alır. Telefonla gelen uygulamaları root olmadan kaldırır.">
-<link rel="canonical" href="https://rivauninstaller.vercel.app/">
+<link rel="canonical" href="https://rivauninstaller.vercel.app/"><link rel="alternate" hreflang="tr" href="https://rivauninstaller.vercel.app/"><link rel="alternate" hreflang="en" href="https://rivauninstaller.vercel.app/en"><link rel="alternate" hreflang="x-default" href="https://rivauninstaller.vercel.app/en">
 <meta property="og:title" content="Riva Uninstaller"><meta property="og:description" content="Programı kaldırır, geride kalanları bulur ve karantinaya alır."><meta property="og:type" content="website"><meta property="og:url" content="https://rivauninstaller.vercel.app/"><meta property="og:image" content="https://rivauninstaller.vercel.app/paylas.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#053B34"><link rel="icon" href="/riva.png">
 <link rel="preload" href="/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/sahne.js?{{SAHNE}}" as="script">
@@ -12,6 +12,7 @@
 <header id="ust"><div class="w bar">
  <a class="logo" href="#ana" aria-label="Riva Uninstaller, başa dön"><img src="/riva.png" alt="" width="34" height="34">Riva</a>
  <nav id="menu" aria-label="Sayfa bölümleri"><a href="#nasil">Nasıl çalışır?</a><a href="#dene">Canlı dene</a><a href="#guvenlik">Güvenlik</a><a href="#android">Android</a><a href="#yenilikler">Yenilikler</a><a href="#sorular">Sorular</a></nav>
+ <a class="lg" href="/en" hreflang="en" lang="en">English</a>
  <a class="b sm" href="#indir">{{ic:download}}İndir</a>
  <button class="mb" id="mb" aria-expanded="false" aria-controls="menu" aria-label="Menü">{{ic:menu}}</button>
 </div><i id="pr" aria-hidden="true"></i></header>
@@ -41,10 +42,12 @@
  <div class="sh"><h2>İndirmeden dene</h2><p class="big-only">Aşağıdaki pencere programın gerçek arayüzü. Örnek verilerle çalışır, bilgisayarına dokunmaz.</p><p class="small-only">Bunlar programın gerçek ekranları. Bilgisayardan girersen canlı deneyebilirsin.</p></div>
  <div class="tabs" role="tablist" aria-label="Riva sayfaları" id="tabs">
   <button role="tab" aria-selected="true" data-p="home" data-t="Hangi programın ne kadar yer kapladığını ve ne zamandır açılmadığını tek bakışta gör.">{{ic:layout-dashboard}}Disk haritası</button>
+  <button role="tab" aria-selected="false" tabindex="-1" data-p="trace" data-t="Programı Riva ile kur, eklediği her klasörü ve kaydı not etsin. Kaldırırken adı benzemeyen kalıntıları da bulur.">{{ic:radar}}Kurulum takibi</button>
   <button role="tab" aria-selected="false" tabindex="-1" data-p="windows" data-t="Edge, Copilot, OneDrive, Teams ve Xbox gibi uygulamaları kaldırır, geri gelmelerini engellemeye çalışır.">{{ic:package-x}}Microsoft</button>
   <button role="tab" aria-selected="false" tabindex="-1" data-p="force" data-t="Kaldırıcısı bozuk programı klasöründen bulur. Nişanı bir pencereye sürükle, hangi programa ait olduğunu öğren.">{{ic:crosshair}}Zorla kaldır</button>
   <button role="tab" aria-selected="false" tabindex="-1" data-p="startup" data-t="Windows açılırken çalışan programları gör, istemediklerini tek dokunuşla kapat.">{{ic:rocket}}Başlangıç</button>
   <button role="tab" aria-selected="false" tabindex="-1" data-p="junk" data-t="Geçici dosyaları ve çökme kayıtlarını siler. Belgelerine ve tarayıcı verilerine dokunmaz.">{{ic:brush-cleaning}}Temizlik</button>
+  <button role="tab" aria-selected="false" tabindex="-1" data-p="big" data-t="Diskteki en büyük dosyaları sıralar. Sildiklerin Geri Dönüşüm Kutusu'na gider, program dosyaları kilitlidir.">{{ic:file-search}}Büyük dosyalar</button>
   <button role="tab" aria-selected="false" tabindex="-1" data-p="quar" data-t="Kaldırdığın programların kalıntıları burada bekler. Geri yükle ya da kalıcı sil.">{{ic:archive-restore}}Karantina</button>
  </div>
  <p class="tt" id="tt" role="status">Hangi programın ne kadar yer kapladığını ve ne zamandır açılmadığını tek bakışta gör.</p>
@@ -77,6 +80,9 @@
  <tr><th scope="row">Karantina ve geri yükleme</th><td class="y">{{ic:check}}Var</td><td class="y">{{ic:check}}Var</td></tr>
  <tr><th scope="row">Uygulama içi güncelleme</th><td class="y">{{ic:check}}Var</td><td class="y">{{ic:check}}Var</td></tr>
  <tr><th scope="row">Zorla kaldırma</th><td class="y">{{ic:check}}Var</td><td class="n">{{ic:minus}}Yok</td></tr>
+ <tr><th scope="row">Kurulum takibi</th><td class="y">{{ic:check}}Var</td><td class="n">{{ic:minus}}Yok</td></tr>
+ <tr><th scope="row">Büyük dosya bulucu</th><td class="y">{{ic:check}}Var</td><td class="n">{{ic:minus}}Yok</td></tr>
+ <tr><th scope="row">Kullanılmayan program hatırlatması</th><td class="y">{{ic:check}}Var</td><td class="n">{{ic:minus}}Yok</td></tr>
  <tr><th scope="row">Başlangıç programları</th><td class="y">{{ic:check}}Var</td><td class="n">{{ic:minus}}Yok</td></tr></tbody></table>
 </div></section>
 

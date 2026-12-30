@@ -2,14 +2,15 @@ import { useEffect, useState } from 'react';
 import { useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import * as m from 'motion/react-m';
 import Icon from './Icon.jsx';
+import { X } from './dil.js';
 
 // Kökler: her biri programın diskte bıraktığı bir iz. d: kök yolu, x/y: ucu, at: taramada yandığı an
 const ROOTS = [
   { n: 'folder', t: 'Program Files', x: 118, y: 352, d: 'M280 236C276 290 150 268 118 352' },
-  { n: 'key', t: 'Kayıt anahtarı', x: 436, y: 372, d: 'M280 236C288 300 420 276 436 372' },
-  { n: 'link', t: 'Kısayol', x: 262, y: 412, d: 'M280 236C292 300 244 330 262 412' },
-  { n: 'cog', t: 'Hizmet', x: 142, y: 470, d: 'M280 236C262 330 196 350 142 470' },
-  { n: 'heart', t: 'Projelerim', x: 432, y: 466, d: 'M280 236C296 330 330 420 432 466', keep: true },
+  { n: 'key', t: X('Kayıt anahtarı', 'Registry key'), x: 436, y: 372, d: 'M280 236C288 300 420 276 436 372' },
+  { n: 'link', t: X('Kısayol', 'Shortcut'), x: 262, y: 412, d: 'M280 236C292 300 244 330 262 412' },
+  { n: 'cog', t: X('Hizmet', 'Service'), x: 142, y: 470, d: 'M280 236C262 330 196 350 142 470' },
+  { n: 'heart', t: X('Projelerim', 'My projects'), x: 432, y: 466, d: 'M280 236C296 330 330 420 432 466', keep: true },
 ].map(r => ({ ...r, at: .34 + (r.y - 340) / 150 * .22 }));
 const BOX = { x: 280, y: 590 };
 
@@ -29,7 +30,7 @@ function Root({ r: q, p, i, chip, small }) {
       <Icon n={r.n} size={20} x={-w / 2 + 14} y={-10} /><text x={-w / 2 + 43} y="6" fill="currentColor">{r.t}</text></g></m.g>;
 }
 
-const SAY = ['Program', 'Kökleri', 'Karantina'];
+const SAY = ['Program', X('Kökleri', 'Its roots'), X('Karantina', 'Quarantine')];
 export default function Roots() {
   const still = useReducedMotion(), [steps] = useState(() => [...document.querySelectorAll('#adim li')]), [now, setNow] = useState(0);
   const [small, setSmall] = useState(false);
@@ -50,7 +51,7 @@ export default function Roots() {
     <m.g style={{ y: up, rotate: tilt, opacity: fade }}><rect x="212" y="102" width="136" height="136" rx="32" fill="#FF7D5E" /><path d="M212 206v0a32 32 0 0 0 32 32h72a32 32 0 0 0 32-32v0c-30 14-106 14-136 0Z" fill="#E9633F" />
       <g color="#2B0A02"><Icon n="clap" size={62} x={249} y={132} w={1.8} /></g><m.rect x="201" y="91" width="158" height="158" rx="42" fill="none" stroke="#053B34" strokeWidth="6" strokeLinecap="round" style={{ pathLength: ring, opacity: ringOn }} /></m.g>
     <m.g style={{ y: crate, scale: bump, transformOrigin: '280px 600px' }}><m.g style={{ y: lid, rotate: turn, transformOrigin: '178px 566px' }}><rect x="170" y="554" width="220" height="24" rx="8" fill="#FF9177" /></m.g>
-      <path d="M182 578h196v56a14 14 0 0 1-14 14H196a14 14 0 0 1-14-14Z" fill="#FF7D5E" /><path d="M182 578h196v12H182Z" fill="#E9633F" /><g color="#2B0A02"><Icon n="box" size={24} x={208} y={606} /></g><text x="242" y="624" fill="#2B0A02" fontSize="18">Karantina</text></m.g>
+      <path d="M182 578h196v56a14 14 0 0 1-14 14H196a14 14 0 0 1-14-14Z" fill="#FF7D5E" /><path d="M182 578h196v12H182Z" fill="#E9633F" /><g color="#2B0A02"><Icon n="box" size={24} x={208} y={606} /></g><text x="242" y="624" fill="#2B0A02" fontSize="18">{X('Karantina', 'Quarantine')}</text></m.g>
     <text x={small ? -40 : 28} y={small ? 52 : 44} fill="#053B34" fontSize={small ? 25 : 18}>{SAY[now]}</text>
   </svg>;
 }

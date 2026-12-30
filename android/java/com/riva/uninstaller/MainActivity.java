@@ -200,6 +200,7 @@ public final class MainActivity extends Activity {
                         getWindow().getDecorView().setSystemUiVisibility(f);
                     });
                     return true;
+                case "reload": runOnUiThread(() -> web.reload()); return true;   // sayfanın kendi yenilemesi gezinme sayılıp engellenir
                 case "load": return getPreferences(MODE_PRIVATE).getString("ayar", "");
                 case "save": getPreferences(MODE_PRIVATE).edit().putString("ayar", a.optString("text")).apply(); return true;
                 default: throw new IllegalArgumentException("Bilinmeyen istek: " + cmd);

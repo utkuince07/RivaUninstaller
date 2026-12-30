@@ -2,9 +2,10 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, animate, useReducedMotion } from 'motion/react';
 import * as m from 'motion/react-m';
 import Icon from './Icon.jsx';
+import { X } from './dil.js';
 
 // ad, GB, tazelik (0 yeni açıldı, 3 çoktandır açılmadı)
-const APPS = [['Eski oyun', 71, 3], ['Yarış oyunu', 36, 2], ['Fotoğraf programı', 18, 0], ['Video düzenleyici', 14, 3], ['Ofis paketi', 9, 0], ['3B çizim', 8, 1], ['Tarayıcı', 5, 0], ['Müzik', 4, 0], ['Antivirüs denemesi', 4, 3], ['Toplantı', 3, 1], ['Yazıcı yardımcısı', 2, 2]].map(([n, g, s], i) => ({ n, g, s, i }));
+const APPS = [[X('Eski oyun', 'Old game'), 71, 3], [X('Yarış oyunu', 'Racing game'), 36, 2], [X('Fotoğraf programı', 'Photo editor'), 18, 0], [X('Video düzenleyici', 'Video editor'), 14, 3], [X('Ofis paketi', 'Office suite'), 9, 0], [X('3B çizim', '3D drawing'), 8, 1], [X('Tarayıcı', 'Browser'), 5, 0], [X('Müzik', 'Music'), 4, 0], [X('Antivirüs denemesi', 'Antivirus trial'), 4, 3], [X('Toplantı', 'Meetings'), 3, 1], [X('Yazıcı yardımcısı', 'Printer helper'), 2, 2]].map(([n, g, s], i) => ({ n, g, s, i }));
 const BG = ['#0B5148', '#137566', '#3AA893', '#8BE8D6'], FG = ['#D3F2EB', '#fff', '#03231E', '#03231E'];
 
 /** Kareye yakın yerleşim (squarified treemap). */
@@ -57,17 +58,17 @@ export default function Disk() {
   return <div ref={root} className="diskin">
     <div className="tiles" ref={area}><AnimatePresence>{pos && left.map(a => {
       const p = pos.get(a.i), w = Math.max(0, p.w - 6), h = Math.max(0, p.h - 6), tiny = w < 86 || h < 68;
-      return <m.button key={a.i} className={'tile' + (tiny ? ' tiny' : '')} aria-label={`${a.n}, ${a.g} GB. Kaldır`} onClick={() => { touched.current = true; remove(a); }}
+      return <m.button key={a.i} className={'tile' + (tiny ? ' tiny' : '')} aria-label={`${a.n}, ${a.g} GB. ${X('Kaldır', 'Uninstall')}`} onClick={() => { touched.current = true; remove(a); }}
         style={{ background: BG[a.s], color: FG[a.s], fontSize: w > 230 && h > 150 ? 22 : 16 }}
         initial={{ x: p.x, y: p.y - 90, width: w, height: h, opacity: 0, rotate: a.i % 2 ? 3 : -3 }} animate={{ x: p.x, y: p.y, width: w, height: h, opacity: 1, rotate: 0 }}
         exit={{ opacity: 0, transition: { duration: .05 } }} whileHover={burst ? undefined : { backgroundColor: '#FF7D5E', color: '#2B0A02' }} whileTap={{ scale: .97 }}
         transition={{ type: 'spring', stiffness: 170, damping: 21, delay: size && !gone.length && !touched.current ? a.i * .05 : 0, backgroundColor: { duration: .2 }, color: { duration: .2 }, scale: { duration: .1 } }}>
         <span>{a.n}</span><small>{a.g} GB</small></m.button>;
     })}</AnimatePresence></div>
-    <div className="free"><div><b ref={num}>0 GB</b><span>açıldı</span></div>
-      <m.div className="tray" ref={tray} key={hit} animate={hit ? { scale: [1, 1.14, 1], y: [0, 5, 0] } : {}} transition={{ duration: .45 }}><Icon n="box" size={22} /><span role="status">{gone.length ? `Karantinada ${gone.length * 3} kalıntı` : 'Karantina boş'}</span></m.div>
-      {gone.length > 0 && <button onClick={() => { touched.current = true; setBurst(null); setGone(g => g.slice(0, -1)); }}><Icon n="undo" />Geri al</button>}</div>
-    <p className="hint">Bir programa bas, kaldırılışını izle. Parlak kutular uzun süredir açılmamış. Örnek veri.</p>
+    <div className="free"><div><b ref={num}>0 GB</b><span>{X('açıldı', 'freed')}</span></div>
+      <m.div className="tray" ref={tray} key={hit} animate={hit ? { scale: [1, 1.14, 1], y: [0, 5, 0] } : {}} transition={{ duration: .45 }}><Icon n="box" size={22} /><span role="status">{gone.length ? X(`Karantinada ${gone.length * 3} kalıntı`, `${gone.length * 3} leftovers in quarantine`) : X('Karantina boş', 'Quarantine is empty')}</span></m.div>
+      {gone.length > 0 && <button onClick={() => { touched.current = true; setBurst(null); setGone(g => g.slice(0, -1)); }}><Icon n="undo" />{X('Geri al', 'Undo')}</button>}</div>
+    <p className="hint">{X('Bir programa bas, kaldırılışını izle. Parlak kutular uzun süredir açılmamış. Örnek veri.', 'Click a program and watch it go. Bright boxes have gone unused the longest. Sample data.')}</p>
     {burst && <Shards key={burst.key} {...burst} onDone={() => { setBurst(null); setHit(n => n + 1); }} />}
   </div>;
 }

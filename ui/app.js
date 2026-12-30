@@ -23,7 +23,7 @@ const newLog=()=>sink=h('div.log',{role:'log'});
 // ---- durum
 const S={page:'home',programs:[],loaded:false,sel:null,marked:new Set(),q:'',filter:'all',sort:'title',test:false,dark:matchMedia('(prefers-color-scheme: dark)').matches,quarantine:true,level:2,catalog:null,auto:null,junk:null,quar:null,disk:null,inspected:false,notify:true,lang:en?'en':'tr',trace:null,big:null,bigF:'all',scanning:false,remind:false,ver:'',rels:null,upErr:'',checking:false};
 let busy=0;
-async function work(f){busy++;$('.bar').classList.add('on');try{return await f()}catch(e){toast(tr`Hata: ${e.message}`)}finally{if(!--busy)$('.bar').classList.remove('on')}}
+async function work(f){busy++;$('.bar').classList.add('on');try{return await f()}catch(e){toast(tr`Hata: ${e.message}`)}finally{if(!--busy){$('.bar').classList.remove('on');render()}}}
 const save=()=>call('save',{text:JSON.stringify({dark:S.dark,quarantine:S.quarantine,level:S.level,notify:S.notify,lang:S.lang})}).catch(()=>{});
 const bytes=b=>b>=2**30?(b/2**30).toFixed(1).replace('.',en?'.':',')+' GB':b>=2**20?Math.round(b/2**20)+' MB':Math.max(b?1:0,Math.round(b/1024))+' KB';
 const days=p=>p.last?Math.max(0,Math.floor((Date.now()-new Date(p.last))/864e5)):null;

@@ -2,10 +2,10 @@
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Riva Uninstaller: Windows ve Android için kaldırıcı</title>
 <meta name="description" content="Windows ve Android için ücretsiz kaldırıcı. Programı kaldırır, geride kalanları bulup karantinaya alır. Telefonla gelen uygulamaları root olmadan kaldırır.">
-<link rel="canonical" href="https://rivauninstaller.vercel.app/">
+<link rel="canonical" href="https://rivauninstaller.vercel.app/"><link rel="alternate" hreflang="tr" href="https://rivauninstaller.vercel.app/"><link rel="alternate" hreflang="en" href="https://rivauninstaller.vercel.app/en"><link rel="alternate" hreflang="x-default" href="https://rivauninstaller.vercel.app/en">
 <meta property="og:title" content="Riva Uninstaller"><meta property="og:description" content="Programı kaldırır, geride kalanları bulur ve karantinaya alır."><meta property="og:type" content="website"><meta property="og:url" content="https://rivauninstaller.vercel.app/"><meta property="og:image" content="https://rivauninstaller.vercel.app/paylas.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#053B34"><link rel="icon" href="/riva.png">
-<link rel="preload" href="/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/sahne.js?517aa37d67" as="script">
+<link rel="preload" href="/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/sahne.js?622b60e7a0" as="script">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Riva Uninstaller","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10, Windows 11, Android 8 ve üstü","softwareVersion":"2.4.0","inLanguage":"tr","url":"https://rivauninstaller.vercel.app/","image":"https://rivauninstaller.vercel.app/paylas.png","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"}}</script>
 <style>@font-face{font-family:Bricolage;font-weight:200 800;font-display:swap;src:url(/fonts/bricolage-grotesque-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02DC,U+2000-206F,U+2122}
 @font-face{font-family:Bricolage;font-weight:200 800;font-display:swap;src:url(/fonts/bricolage-grotesque-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F}
@@ -100,11 +100,14 @@ main{overflow-x:clip}
 .rel summary{gap:8px 10px;flex-wrap:nowrap}.rel summary b{min-width:0;font-size:24px}.rel summary time{white-space:nowrap}.rel summary i{padding:3px 8px}}
 @media(max-width:350px){.home{zoom:.85}.rel summary i{font-size:13px}.rel time{font-size:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,::before,::after{animation:none!important;transition:none!important}.y svg path{stroke-dashoffset:0!important}.upcard .x1{display:none!important}}
+.lg{color:#ffffffb8;text-decoration:none;font-weight:600;font-size:15px;padding:12px 4px;border-radius:9px}.lg:hover{color:#fff}.lg.hi{color:var(--deep);background:var(--pale);padding:8px 14px}
+@media(max-width:1000px){.lg{margin-left:auto}.bar .lg+.sm{margin-left:0}}@media(max-width:380px){.lg{font-size:14px}}
 </style></head><body>
 <a class="skip" href="#ana">İçeriğe geç</a>
 <header id="ust"><div class="w bar">
  <a class="logo" href="#ana" aria-label="Riva Uninstaller, başa dön"><img src="/riva.png" alt="" width="34" height="34">Riva</a>
  <nav id="menu" aria-label="Sayfa bölümleri"><a href="#nasil">Nasıl çalışır?</a><a href="#dene">Canlı dene</a><a href="#guvenlik">Güvenlik</a><a href="#android">Android</a><a href="#yenilikler">Yenilikler</a><a href="#sorular">Sorular</a></nav>
+ <a class="lg" href="/en" hreflang="en" lang="en">English</a>
  <a class="b sm" href="#indir"><svg class="i i-download" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>İndir</a>
  <button class="mb" id="mb" aria-expanded="false" aria-controls="menu" aria-label="Menü"><svg class="i i-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
 </div><i id="pr" aria-hidden="true"></i></header>
@@ -134,10 +137,12 @@ main{overflow-x:clip}
  <div class="sh"><h2>İndirmeden dene</h2><p class="big-only">Aşağıdaki pencere programın gerçek arayüzü. Örnek verilerle çalışır, bilgisayarına dokunmaz.</p><p class="small-only">Bunlar programın gerçek ekranları. Bilgisayardan girersen canlı deneyebilirsin.</p></div>
  <div class="tabs" role="tablist" aria-label="Riva sayfaları" id="tabs">
   <button role="tab" aria-selected="true" data-p="home" data-t="Hangi programın ne kadar yer kapladığını ve ne zamandır açılmadığını tek bakışta gör."><svg class="i i-layout-dashboard" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>Disk haritası</button>
+  <button role="tab" aria-selected="false" tabindex="-1" data-p="trace" data-t="Programı Riva ile kur, eklediği her klasörü ve kaydı not etsin. Kaldırırken adı benzemeyen kalıntıları da bulur."><svg class="i i-radar" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M4 6h.01"/><path d="M2.29 9.62a10 10 0 1 0 19.02-1.27"/><path d="M16.24 7.76a6 6 0 1 0-8.01 8.91"/><path d="M12 18h.01"/><path d="M17.99 11.66a6 6 0 0 1-2.22 5.01"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/></svg>Kurulum takibi</button>
   <button role="tab" aria-selected="false" tabindex="-1" data-p="windows" data-t="Edge, Copilot, OneDrive, Teams ve Xbox gibi uygulamaları kaldırır, geri gelmelerini engellemeye çalışır."><svg class="i i-package-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22V12"/><path d="m16.5 14.5 5 5"/><path d="m16.5 19.5 5-5"/><path d="M21 10.5V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.729l7 4a2 2 0 0 0 2 .001l.13-.074"/><path d="M3.29 7 12 12l8.71-5"/><path d="m7.5 4.27 8.997 5.148"/></svg>Microsoft</button>
   <button role="tab" aria-selected="false" tabindex="-1" data-p="force" data-t="Kaldırıcısı bozuk programı klasöründen bulur. Nişanı bir pencereye sürükle, hangi programa ait olduğunu öğren."><svg class="i i-crosshair" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></svg>Zorla kaldır</button>
   <button role="tab" aria-selected="false" tabindex="-1" data-p="startup" data-t="Windows açılırken çalışan programları gör, istemediklerini tek dokunuşla kapat."><svg class="i i-rocket" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"/><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"/></svg>Başlangıç</button>
   <button role="tab" aria-selected="false" tabindex="-1" data-p="junk" data-t="Geçici dosyaları ve çökme kayıtlarını siler. Belgelerine ve tarayıcı verilerine dokunmaz."><svg class="i i-brush-cleaning" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 22-1-4"/><path d="M19 14a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2h-3a1 1 0 0 1-1-1V4a2 2 0 0 0-4 0v5a1 1 0 0 1-1 1H6a2 2 0 0 0-2 2v1a1 1 0 0 0 1 1"/><path d="M19 14H5l-1.973 6.767A1 1 0 0 0 4 22h16a1 1 0 0 0 .973-1.233z"/><path d="m8 22 1-4"/></svg>Temizlik</button>
+  <button role="tab" aria-selected="false" tabindex="-1" data-p="big" data-t="Diskteki en büyük dosyaları sıralar. Sildiklerin Geri Dönüşüm Kutusu'na gider, program dosyaları kilitlidir."><svg class="i i-file-search" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><circle cx="11.5" cy="14.5" r="2.5"/><path d="M13.3 16.3 15 18"/></svg>Büyük dosyalar</button>
   <button role="tab" aria-selected="false" tabindex="-1" data-p="quar" data-t="Kaldırdığın programların kalıntıları burada bekler. Geri yükle ya da kalıcı sil."><svg class="i i-archive-restore" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 13v8"/><path d="M20 8v11a2 2 0 0 1-2 2h-2"/><path d="M4 8v11a2 2 0 0 0 2 2h2"/><path d="m9 16 3-3 3 3"/><rect x="2" y="3" width="20" height="5" rx="1"/></svg>Karantina</button>
  </div>
  <p class="tt" id="tt" role="status">Hangi programın ne kadar yer kapladığını ve ne zamandır açılmadığını tek bakışta gör.</p>
@@ -170,6 +175,9 @@ main{overflow-x:clip}
  <tr><th scope="row">Karantina ve geri yükleme</th><td class="y"><svg class="i i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Var</td><td class="y"><svg class="i i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Var</td></tr>
  <tr><th scope="row">Uygulama içi güncelleme</th><td class="y"><svg class="i i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Var</td><td class="y"><svg class="i i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Var</td></tr>
  <tr><th scope="row">Zorla kaldırma</th><td class="y"><svg class="i i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Var</td><td class="n"><svg class="i i-minus" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>Yok</td></tr>
+ <tr><th scope="row">Kurulum takibi</th><td class="y"><svg class="i i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Var</td><td class="n"><svg class="i i-minus" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>Yok</td></tr>
+ <tr><th scope="row">Büyük dosya bulucu</th><td class="y"><svg class="i i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Var</td><td class="n"><svg class="i i-minus" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>Yok</td></tr>
+ <tr><th scope="row">Kullanılmayan program hatırlatması</th><td class="y"><svg class="i i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Var</td><td class="n"><svg class="i i-minus" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>Yok</td></tr>
  <tr><th scope="row">Başlangıç programları</th><td class="y"><svg class="i i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Var</td><td class="n"><svg class="i i-minus" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>Yok</td></tr></tbody></table>
 </div></section>
 
@@ -205,8 +213,10 @@ main{overflow-x:clip}
 </main>
 <footer><div class="w"><a class="logo" href="#ana"><img src="/riva.png" alt="" width="28" height="28">Riva</a><p>Riva Uninstaller bağımsız bir projedir, Microsoft ve Google ile bağlantılı değildir. Program adları sahiplerine aittir.</p><nav aria-label="Alt bağlantılar"><a href="https://github.com/utkuince07/RivaUninstaller">GitHub</a><a href="https://github.com/utkuince07/RivaUninstaller/releases">Sürümler</a><a href="https://github.com/utkuince07/RivaUninstaller/issues">Hata bildir</a></nav></div></footer>
 <script>{
-const $=s=>document.querySelector(s),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const $=s=>document.querySelector(s),E=document.documentElement.lang==='en',X=(tr,en)=>E?en:tr,EK='/ekran/'+X('','en/'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 document.documentElement.classList.add('js');
+// ---- tarayıcısı başka dilde olana diğer dil belirgin gösterilir, zorla yönlendirilmez
+if(/^tr/i.test(navigator.language)===E)$('.lg').classList.add('hi');
 // ---- üst menü
 const ust=$('#ust'),menu=$('#menu'),mb=$('#mb'),links=[...menu.children];
 addEventListener('scroll',()=>ust.classList.toggle('on',scrollY>20),{passive:true});
@@ -224,26 +234,26 @@ document.querySelectorAll('.cmp tbody tr').forEach(e=>play.observe(e));
 // ---- üstteki ilerleme çizgisi
 const pr=$('#pr');addEventListener('scroll',()=>{pr.style.transform=`scaleX(${scrollY/(document.documentElement.scrollHeight-innerHeight)})`},{passive:true});
 // ---- indirme düğmesi basıldığını belli eder
-document.querySelectorAll('a[href*="/releases/latest/download/"]').forEach(a=>a.addEventListener('click',()=>{const t=a.lastChild,o=t.textContent;if(a.classList.contains('ok'))return;a.style.width=a.offsetWidth+'px';a.classList.add('ok');t.textContent='İndirme başladı';setTimeout(()=>{a.classList.remove('ok');t.textContent=o;a.style.width=''},3500)}));
+document.querySelectorAll('a[href*="/releases/latest/download/"]').forEach(a=>a.addEventListener('click',()=>{const t=a.lastChild,o=t.textContent;if(a.classList.contains('ok'))return;a.style.width=a.offsetWidth+'px';a.classList.add('ok');t.textContent=X('İndirme başladı','Download started');setTimeout(()=>{a.classList.remove('ok');t.textContent=o;a.style.width=''},3500)}));
 // ---- cihaza göre öne çıkan indirme
 if(/Android/i.test(navigator.userAgent)){const g=$('#get'),a=g.querySelector('[data-os=android]'),w=g.querySelector('[data-os=win]');a.className='b pri';w.className='b out';g.prepend(a);const D=$('.dl');D.prepend($('.d2'));D.classList.add('ph')}
 // ---- son sürümün boyutu ve özetleri
 new IntersectionObserver((es,o)=>{if(!es.some(e=>e.isIntersecting))return;o.disconnect();fetch('https://api.github.com/repos/utkuince07/RivaUninstaller/releases/latest').then(r=>r.ok?r.json():null).then(r=>{if(!r)return;
-  for(const k of['exe','apk']){const f=r.assets.find(x=>x.name==='RivaUninstaller.'+k);if(!f)continue;const v=$(`[data-v=${k}]`),n=f.size>1e6?(f.size/2**20).toFixed(1).replace('.',',')+' MB':Math.round(f.size/1024)+' KB';v.textContent=`${v.textContent.replace(/,[^,]*,?[^,]*$/,'')}, ${n}, sürüm ${String(r.tag_name).slice(1)}`;
-    const h=/^sha256:([0-9a-f]{64})$/.exec(f.digest||'');if(!h)continue;const b=$(`[data-sum=${k}]`);b.disabled=false;b.lastElementChild.textContent=`${k} ${h[1].slice(0,8)}…${h[1].slice(-6)}`;b.setAttribute('aria-label',`${k} dosyasının SHA-256 özetini kopyala`);b.onclick=()=>navigator.clipboard.writeText(h[1]).then(()=>{$('#sumt').textContent=`${k} özeti kopyalandı.`},()=>{$('#sumt').textContent=h[1]})}}).catch(()=>{})},{rootMargin:'600px'}).observe($('#indir'));
+  for(const k of['exe','apk']){const f=r.assets.find(x=>x.name==='RivaUninstaller.'+k);if(!f)continue;const v=$(`[data-v=${k}]`),n=f.size>1e6?(f.size/2**20).toFixed(1).replace('.',X(',','.'))+' MB':Math.round(f.size/1024)+' KB';v.textContent=`${v.textContent.replace(/,[^,]*,?[^,]*$/,'')}, ${n}, ${X('sürüm','version')} ${String(r.tag_name).slice(1)}`;
+    const h=/^sha256:([0-9a-f]{64})$/.exec(f.digest||'');if(!h)continue;const b=$(`[data-sum=${k}]`);b.disabled=false;b.lastElementChild.textContent=`${k} ${h[1].slice(0,8)}…${h[1].slice(-6)}`;b.setAttribute('aria-label',X(`${k} dosyasının SHA-256 özetini kopyala`,`Copy the SHA-256 hash of the ${k}`));b.onclick=()=>navigator.clipboard.writeText(h[1]).then(()=>{$('#sumt').textContent=X(`${k} özeti kopyalandı.`,`Hash of the ${k} copied.`)},()=>{$('#sumt').textContent=h[1]})}}).catch(()=>{})},{rootMargin:'600px'}).observe($('#indir'));
 // ---- telefonda canlı deneme
-const papp=$('#papp'),goes=[...document.querySelectorAll('.goes button')],PS={home:['android-ozet','Riva Android özet ekranı: uygulamaların disk haritası'],bulk:['android-kaldir','Üç uygulama seçilmiş kaldırma listesi'],sys:['android-sistem','Telefonla gelen bir uygulama için Tamamen kaldır düğmesi'],left:['android-kalinti','Kalıntı klasörleri ve karantina']};let pg='home';
+const papp=$('#papp'),goes=[...document.querySelectorAll('.goes button')],PS={home:['android-ozet',X('Riva Android özet ekranı: uygulamaların disk haritası','Riva for Android overview: a disk map of your apps')],bulk:['android-kaldir',X('Üç uygulama seçilmiş kaldırma listesi','App list with three apps selected')],sys:['android-sistem',X('Telefonla gelen bir uygulama için Tamamen kaldır düğmesi','Remove completely button for an app that came with the phone')],left:['android-kalinti',X('Kalıntı klasörleri ve karantina','Leftover folders and quarantine')]};let pg='home';
 const pshow=()=>{const w=papp.contentWindow;let n=0;if(papp.src)(function t(){if(w.jump&&w.jump(pg))return;if(++n<40)setTimeout(t,50)})()};
 papp.onload=()=>{if(pg!=='home')pshow()};
-goes.forEach(b=>b.onclick=()=>{pg=b.dataset.g;goes.forEach(x=>x.setAttribute('aria-pressed',x===b));const i=$('#pshot');i.src=`/ekran/${PS[pg][0]}.webp`;i.alt=PS[pg][1];pshow()});
+goes.forEach(b=>b.onclick=()=>{pg=b.dataset.g;goes.forEach(x=>x.setAttribute('aria-pressed',x===b));const i=$('#pshot');i.src=`${EK}${PS[pg][0]}.webp`;i.alt=PS[pg][1];pshow()});
 const pload=()=>{if(innerWidth>1000&&!papp.src)papp.src=papp.dataset.src},plazy=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){plazy.disconnect();pload();addEventListener('resize',pload)}},{rootMargin:'600px'});plazy.observe($('#android'));
 // ---- canlı deneme
-const app=$('#app'),shot=$('#shot'),tt=$('#tt'),tabs=[...document.querySelectorAll('#tabs button')],order=['home','programs','windows','force','startup','junk','quar'];let cur='home';
+const app=$('#app'),shot=$('#shot'),tt=$('#tt'),tabs=[...document.querySelectorAll('#tabs button')],order=['home','programs','trace','windows','force','startup','junk','big','quar'];let cur='home';
 const show=()=>{const n=app.contentDocument&&app.contentDocument.querySelectorAll('.nav');if(n&&n.length)n[order.indexOf(cur)].click()};
 app.onload=show;
 const lazy=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){lazy.disconnect();if(innerWidth>1000)app.src=app.dataset.src}},{rootMargin:'600px'});lazy.observe($('#dene'));
 addEventListener('resize',()=>{if(innerWidth>1000&&!app.src)app.src=app.dataset.src});
-tabs.forEach((b,i)=>{b.onclick=()=>{cur=b.dataset.p;tabs.forEach(x=>{x.setAttribute('aria-selected',x===b);x.tabIndex=x===b?0:-1});tt.textContent=b.dataset.t;tt.classList.remove('sw');void tt.offsetWidth;tt.classList.add('sw');shot.src=`/ekran/${cur}.webp`;shot.alt=`Riva: ${b.textContent.trim()} ekranı`;b.scrollIntoView({block:'nearest',inline:'nearest'});show()};
+tabs.forEach((b,i)=>{b.onclick=()=>{cur=b.dataset.p;tabs.forEach(x=>{x.setAttribute('aria-selected',x===b);x.tabIndex=x===b?0:-1});tt.textContent=b.dataset.t;tt.classList.remove('sw');void tt.offsetWidth;tt.classList.add('sw');shot.src=`${EK}${cur}.webp`;shot.alt=X(`Riva: ${b.textContent.trim()} ekranı`,`Riva: ${b.textContent.trim()} screen`);b.scrollIntoView({block:'nearest',inline:'nearest'});show()};
   b.onkeydown=e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();const n=tabs[(i+d+tabs.length)%tabs.length];n.focus({preventScroll:true});n.click()}}});
 }
-</script><script src="/sahne.js?517aa37d67" defer></script></body></html>
+</script><script src="/sahne.js?622b60e7a0" defer></script></body></html>
