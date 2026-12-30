@@ -99,7 +99,6 @@
   "Klasör artık yok.": "The folder no longer exists.",
   "Ayrıntılarını görmek için bir program seç.": "Select a program to see its details.",
   "Seçimi bırak": "Clear selection",
-  "Sırayla kaldır": "Uninstall one by one",
   "Windows ile gelenlerden kurulu olanlar. Normal yolla silinmeyenler zorlanır. WebView2 ve Microsoft Store korunur; Riva da WebView2 kullanır.": "Apps that came with Windows and are still installed. Riva forces out the ones that won't go normally. WebView2 and Microsoft Store are protected; Riva uses WebView2 too.",
   "Uygulamalar aranıyor": "Looking for apps",
   "Kaldırılabilecek Microsoft uygulaması kalmamış.": "No removable Microsoft apps left.",
@@ -185,7 +184,6 @@
   "Sonuç": "Result",
   "Pencereyi kapatma": "Don't close the window",
   "Kalıntıları Karantina sayfasından geri alabilirsin.": "You can restore leftovers from the Quarantine page.",
-  "Sıradakine geç": "Next program",
   "Geri yükleme noktası oluşturulamadı, hiçbir şey silinmedi": "Couldn't create a restore point, nothing was deleted",
   "Kalıntılar aranıyor": "Looking for leftovers",
   "Bu programa ait bir şey bulunamadı": "Nothing found for this program",
@@ -209,7 +207,6 @@
   "Kontrol ediliyor": "Checking",
   "Program hâlâ kurulu görünüyor.": "The program still seems to be installed.",
   "Kaldırıcının penceresi açıksa önce onu bitir. İptal ettiysen burada dur. Kaldırıcı bozuksa kalıntıları arayıp zorla silebilirsin.": "If the uninstaller window is open, finish it first. If you cancelled it, stop here. If the uninstaller is broken, you can find the leftovers and force them out.",
-  "Bunu atla": "Skip this one",
   "Dur": "Stop",
   "Kendi kaldırıcısı çalıştırılmadan aranıp silinir.": "Found and deleted without running its own uninstaller.",
   "Tüm kullanıcılardan kaldırılır.": "Removed for all users.",
@@ -292,7 +289,21 @@
   "Deneme modu": "Dry run",
   "Koyu tema": "Dark theme",
   "Deneme modu açık. Ne yapılacağı gösterilir, hiçbir şey silinmez.": "Dry run is on. Riva shows what it would do and deletes nothing.",
-  "Mağaza": "Store"
+  "Mağaza": "Store",
+  "Toplu kaldır": "Uninstall together",
+  "Sırada": "Waiting",
+  "Kaldırıldı": "Uninstalled",
+  "Kaldırıcısı bozuk, kalıntıları aranacak": "Broken uninstaller, Riva will look for its files",
+  "Hâlâ kurulu": "Still installed",
+  "Kaldırılmadı": "Not uninstalled",
+  "Kalıntıları kaldırıldı": "Leftovers removed",
+  "{0} programı kaldır": "Uninstall {0} {0|program|programs}",
+  "{0} program kaldırıldı": "{0} {0|program|programs} uninstalled",
+  "Hâlâ kurulu olanların kalıntılarına dokunulmadı. Kaldırıcısını iptal ettiysen yeniden dene, bozuksa Zorla kaldır'ı kullan.": "Leftovers of programs that are still installed were not touched. If you cancelled an uninstaller, try again. If it is broken, use Force uninstall.",
+  "Bundan sonra dur": "Stop after this one",
+  "Açık olan bitince durulacak.": "Riva will stop when the current one finishes.",
+  "Bir kez sorulur. Programlar sırayla kaldırılır, kalıntılar sonda tek listede gösterilir.": "You are asked once. Programs are uninstalled one after another, then all leftovers appear in one list.",
+  "Riva'yı winget ile kurdun. Güncellemek için Riva'yı kapat, Terminal'de bu komutu çalıştır. Yeni sürüm winget'e birkaç gün geç gelebilir.": "You installed Riva with winget. To update, close Riva and run this command in Terminal. A new version can reach winget a few days late."
  },
  "motor": {
   "Klasör": "Folder",
@@ -443,6 +454,7 @@
   "İlk deneme olmadı, sahiplik alınıyor...": "The first try failed, taking ownership...",
   "Başlangıç klasörü": "Startup folder",
   "Ortak başlangıç klasörü": "Shared startup folder",
-  "{0}: {1} MB silindi, {2} dosya kullanımda olduğu için bırakıldı": "{0}: {1} MB deleted, {2} files left because they are in use"
+  "{0}: {1} MB silindi, {2} dosya kullanımda olduğu için bırakıldı": "{0}: {1} MB deleted, {2} files left because they are in use",
+  "Riva winget ile kurulmuş. Güncellemek için: {0}": "Riva was installed with winget. To update: {0}"
  }
 }

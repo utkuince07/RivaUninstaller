@@ -147,6 +147,25 @@ jobs:
         with:
           name: kanit-android-${{ matrix.api }}
           path: kanit-android
+  winget:   # yayımlanmış son sürümün winget dosyaları geçerli mi, gerçekten kuruluyor mu
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: winget ile kur ve kaldır
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
+          python winget/hazirla.py | ForEach-Object { $_.Substring(0, [Math]::Min(120, $_.Length)) }; if ($LASTEXITCODE) { exit 1 }
+          winget --version
+          winget validate --manifest winget/cikti; if ($LASTEXITCODE) { exit 1 }
+          winget settings --enable LocalManifestFiles
+          winget install --manifest winget/cikti --accept-package-agreements --accept-source-agreements --disable-interactivity; if ($LASTEXITCODE) { exit 1 }
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages","$env:ProgramFiles\WinGet\Packages" -Recurse -Filter *.exe -ErrorAction SilentlyContinue | Where-Object FullName -match 'Riva'
+          $exe.FullName; if (@($exe).Count -ne 1 -or $exe.FullName -notmatch '\\WinGet\\') { throw 'Exe beklenen yerde değil' }
+          winget uninstall --manifest winget/cikti --disable-interactivity; if ($LASTEXITCODE) { exit 1 }
+          if (Test-Path $exe.FullName) { throw 'Kaldırılmadı' }
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [build, windows, android]

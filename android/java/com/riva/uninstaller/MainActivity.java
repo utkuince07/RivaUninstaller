@@ -6,25 +6,36 @@ import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.ComponentName;
+import android.content.ContentUris;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.database.Cursor;
+import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.media.MediaScannerConnection;
+import android.media.ThumbnailUtils;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.storage.StorageManager;
+import android.provider.MediaStore;
 import android.provider.Settings;
 import android.util.Log;
+import android.util.Size;
 import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -38,6 +49,7 @@ public final class MainActivity extends Activity {
     private final ExecutorService work = Executors.newFixedThreadPool(3), net = Executors.newSingleThreadExecutor();
     private WebView web;
     private Apps apps;
+    private BigFiles big;
     private JSONArray releases = new JSONArray();
     private final Object removed = new Object();
     private long deleteId = -1;
@@ -184,6 +196,22 @@ public final class MainActivity extends Activity {
                 }
                 case "restore": store().restore(a.getString("item")); return true;
                 case "purge": store().purge(a.getString("item")); return true;
+                case "bigFiles": {
+                    if (!files()) throw new IOException("Dosya erişimi kapalı");
+                    BigFiles b = new BigFiles(storages());
+                    JSONArray out = new JSONArray();
+                    for (BigFiles.Item i : b.find(50L << 20, 300)) out.put(new JSONObject().put("path", i.path).put("bytes", i.bytes).put("date", i.date));
+                    big = b;
+                    return out;
+                }
+                case "bigThumb": return thumb(big().checked(a.getString("path")));
+                case "bigOpen": view(big().checked(a.getString("path"))); return true;
+                case "bigDelete": {
+                    JSONArray p = a.getJSONArray("paths"), bad = new JSONArray(); List<String> gone = new ArrayList<>();
+                    for (int k = 0; k < p.length(); k++) try { big().delete(p.getString(k)); gone.add(p.getString(k)); } catch (IOException e) { bad.put(new JSONObject().put("path", p.getString(k)).put("why", e.getMessage())); }
+                    if (!gone.isEmpty()) MediaScannerConnection.scanFile(MainActivity.this, gone.toArray(new String[0]), null, null);   // galeride boş kare kalmasın
+                    return bad;
+                }
                 case "updates": releases = Updater.fetch(BuildInfo.VERSION); return releases;
                 case "update":
                     if (releases.length() == 0 || !releases.getJSONObject(0).getBoolean("newer")) throw new IllegalStateException("Kurulacak yeni sürüm yok");
@@ -211,6 +239,45 @@ public final class MainActivity extends Activity {
             Set<String> s = new HashSet<>(getPreferences(MODE_PRIVATE).getStringSet("sistem", new HashSet<>()));
             if (add) s.add(pkg); else s.remove(pkg);
             getPreferences(MODE_PRIVATE).edit().putStringSet("sistem", s).commit();
+        }
+
+        private BigFiles big() throws IOException {
+            if (!files()) throw new IOException("Dosya erişimi kapalı");
+            if (big == null) throw new IOException("Önce dosyaları ara");
+            return big;
+        }
+
+        /** Telefonun kendi deposu ve Android 11'den sonra takılı hafıza kartları. */
+        private List<File> storages() {
+            List<File> out = new ArrayList<>(); out.add(Environment.getExternalStorageDirectory());
+            if (Build.VERSION.SDK_INT >= 30) for (android.os.storage.StorageVolume v : getSystemService(StorageManager.class).getStorageVolumes()) {
+                File d = v.getDirectory();
+                if (d != null && !v.isPrimary() && Environment.MEDIA_MOUNTED.equals(v.getState())) out.add(d);
+            }
+            return out;
+        }
+
+        private String thumb(File f) {
+            if (Build.VERSION.SDK_INT < 29) return "";
+            String t = java.net.URLConnection.guessContentTypeFromName(f.getName().replace('#', '_'));
+            boolean video = f.getName().matches("(?i).*\\.(mp4|mkv|mov|3gp|webm|m4v|avi|ts)");
+            if (!video && (t == null || !t.startsWith("image/"))) return "";
+            try {
+                Bitmap b = video ? ThumbnailUtils.createVideoThumbnail(f, new Size(320, 320), null) : ThumbnailUtils.createImageThumbnail(f, new Size(320, 320), null);
+                return Apps.webp(b);
+            } catch (IOException | RuntimeException e) { return ""; }   // bozuk ya da tanınmayan dosya: simge gösterilir
+        }
+
+        /** Başka uygulamaya dosya yolu verilemez; sistemin ortam kaydındaki adresi verilir. */
+        private void view(File f) throws IOException {
+            Uri all = MediaStore.Files.getContentUri("external");
+            try (Cursor c = getContentResolver().query(all, new String[] { "_id", "mime_type" }, "_data=?", new String[] { f.getPath() }, null)) {
+                if (c == null || !c.moveToFirst()) throw new IOException("Bu dosya buradan açılamıyor. Dosyalar uygulamasından bakabilirsin.");
+                String mime = c.getString(1) == null ? "*/*" : c.getString(1);
+                Uri base = mime.startsWith("video/") ? MediaStore.Video.Media.EXTERNAL_CONTENT_URI : mime.startsWith("image/") ? MediaStore.Images.Media.EXTERNAL_CONTENT_URI : mime.startsWith("audio/") ? MediaStore.Audio.Media.EXTERNAL_CONTENT_URI : all;
+                Intent i = new Intent(Intent.ACTION_VIEW).setDataAndType(ContentUris.withAppendedId(base, c.getLong(0)), mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                runOnUiThread(() -> { try { startActivity(i); } catch (ActivityNotFoundException | SecurityException e) { event("toast", "Bu dosyayı açabilen bir uygulama yok."); } });
+            }
         }
 
         private Leftovers store() throws java.io.IOException {

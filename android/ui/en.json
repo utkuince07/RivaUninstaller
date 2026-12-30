@@ -175,7 +175,27 @@
   "Doğrulanıyor": "Verifying",
   "Siteyi aç": "Open the site",
   "Riva için \"bu kaynağa izin ver\"i aç, sonra yeniden dene.": "Turn on \"allow from this source\" for Riva, then try again.",
-  "Android onay isterse Güncelle'ye bas. Bitince Riva kapanır, yeniden açabilirsin.": "If Android asks, tap Update. Riva closes when it's done and you can open it again."
+  "Android onay isterse Güncelle'ye bas. Bitince Riva kapanır, yeniden açabilirsin.": "If Android asks, tap Update. Riva closes when it's done and you can open it again.",
+  "Dosyalar": "Files",
+  "Büyük dosyalar": "Large files",
+  "{0} dosya, {1}": "{0} {0|file|files}, {1}",
+  "50 MB'tan büyük video, indirilen ve diğer dosyalar.": "Videos, downloads and other files over 50 MB.",
+  "Dosyalara bakabilmem gerek": "Riva needs to look at your files",
+  "Büyük dosyaları bulmak ve silmek için dosya erişimi gerekir. Sen seçmeden hiçbir şey silinmez.": "Finding and deleting large files needs file access. Nothing is deleted unless you choose it.",
+  "Dosyalar aranıyor": "Looking for files",
+  "50 MB'tan büyük dosya yok.": "No files over 50 MB.",
+  "Bu türde büyük dosya yok.": "No large files of this type.",
+  "Sil": "Delete",
+  "Ana klasör": "Main folder",
+  "Video": "Video",
+  "Arşiv ve APK": "Archives and APKs",
+  "Klasör": "Folder",
+  "Tarih": "Date",
+  "{0} dosya silinsin mi?": "Delete {0} files?",
+  "{0} silinsin mi?": "Delete {0}?",
+  "{0} açılır. Dosyalar kalıcı olarak silinir, Karantina'ya gitmez.": "This frees {0}. Files are deleted for good and don't go to Quarantine.",
+  "{0} açıldı.": "{0} freed.",
+  "Dosyayı aç": "Open file"
  },
  "motor": {
   "Paket adıyla eşleşti": "Matched by package name",
@@ -218,6 +238,12 @@
   "İndirilen dosya doğrulanamadı, kurulmadı": "The downloaded file couldn't be verified, so it was not installed",
   "Kurulumu iptal ettin.": "You cancelled the install.",
   "Bu Riva başka bir imzayla kurulmuş. Kaldırıp siteden yeniden kur.": "This Riva was installed with a different signature. Uninstall it and install again from the site.",
-  "Android kurulumu tamamlayamadı: {0}": "Android couldn't finish the install: {0}"
+  "Android kurulumu tamamlayamadı: {0}": "Android couldn't finish the install: {0}",
+  "Önce dosyaları ara": "Search for files first",
+  "Bu dosya listede yok: {0}": "This file is not in the list: {0}",
+  "Dosya artık yok: {0}": "The file no longer exists: {0}",
+  "Silinemedi: {0}": "Couldn't delete: {0}",
+  "Bu dosya buradan açılamıyor. Dosyalar uygulamasından bakabilirsin.": "This file can't be opened from here. You can look at it in your files app.",
+  "Bu dosyayı açabilen bir uygulama yok.": "No app can open this file."
  }
 }

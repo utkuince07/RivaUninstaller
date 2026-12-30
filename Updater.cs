@@ -30,6 +30,9 @@ namespace Riva
             public Version Version; public string Date, Sha; public long Size; public List<string> Notes, NotesEn;
         }
 
+        /// <summary>winget kendi kurduğu exe'nin özetini saklar. Exe'yi biz değiştirirsek winget onu artık güncelleyemez ve kaldıramaz.</summary>
+        public static readonly bool Winget = Program.Exe.IndexOf("\\WinGet\\", StringComparison.OrdinalIgnoreCase) >= 0;
+
         public static Version Current { get { return typeof(Updater).Assembly.GetName().Version; } }
 
         static HttpWebResponse Get(string url)

@@ -147,5 +147,10 @@
  "Riva Uninstaller bağımsız bir projedir, Microsoft ve Google ile bağlantılı değildir. Program adları sahiplerine aittir.": "Riva Uninstaller is an independent project and is not affiliated with Microsoft or Google. Program names belong to their owners.",
  "Alt bağlantılar": "Footer links",
  "Sürümler": "Releases",
- "Hata bildir": "Report a bug"
+ "Hata bildir": "Report a bug",
+ "Toplu kaldırma": "Uninstall several at once",
+ "Bir kez sorar, kalıntılar tek listede": "Asks once, all leftovers in one list",
+ "Her biri için Android onay ister": "Android asks to confirm each one",
+ "100 MB'tan büyükler": "Over 100 MB",
+ "50 MB'tan büyükler": "Over 50 MB"
 }

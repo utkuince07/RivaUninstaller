@@ -126,15 +126,19 @@ final class Apps {
         return new JSONObject().put("total", sm.getTotalBytes(StorageManager.UUID_DEFAULT)).put("free", sm.getFreeBytes(StorageManager.UUID_DEFAULT));
     }
 
+    static String webp(Bitmap b) {
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        b.compress(Bitmap.CompressFormat.WEBP, 80, o); b.recycle();
+        return "data:image/webp;base64," + Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP);
+    }
+
     JSONObject icons(JSONArray pkgs) throws JSONException {
         JSONObject out = new JSONObject();
         for (int k = 0; k < pkgs.length(); k++) try {
             Drawable d = pm.getApplicationIcon(pkgs.getString(k));
             Bitmap b = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888);
             d.setBounds(0, 0, 96, 96); d.draw(new Canvas(b));
-            ByteArrayOutputStream o = new ByteArrayOutputStream();
-            b.compress(Bitmap.CompressFormat.WEBP, 80, o); b.recycle();
-            out.put(pkgs.getString(k), "data:image/webp;base64," + Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP));
+            out.put(pkgs.getString(k), webp(b));
         } catch (PackageManager.NameNotFoundException | RuntimeException e) { /* simgesiz: baş harf gösterilir */ }
         return out;
     }

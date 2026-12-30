@@ -21,7 +21,7 @@ function addLog(l){if(!sink)return;const t=l.replace(/^\S+\s+/,''),m=t.match(/^\
   sink.append(h('div'+(k?'.'+k:''),null,h('i'),h('span',null,m?pre+say(m[2]):say(t.replace(/^=+\s*|\s*=+$/g,'')))));sink.lastChild.scrollIntoView({block:'nearest'})}
 const newLog=()=>sink=h('div.log',{role:'log'});
 // ---- durum
-const S={page:'home',programs:[],loaded:false,sel:null,marked:new Set(),q:'',filter:'all',sort:'title',test:false,dark:matchMedia('(prefers-color-scheme: dark)').matches,quarantine:true,level:2,catalog:null,auto:null,junk:null,quar:null,disk:null,inspected:false,notify:true,lang:en?'en':'tr',trace:null,big:null,bigF:'all',scanning:false,remind:false,ver:'',rels:null,upErr:'',checking:false};
+const S={page:'home',programs:[],loaded:false,sel:null,marked:new Set(),q:'',filter:'all',sort:'title',test:false,dark:matchMedia('(prefers-color-scheme: dark)').matches,quarantine:true,level:2,catalog:null,auto:null,junk:null,quar:null,disk:null,inspected:false,notify:true,lang:en?'en':'tr',trace:null,big:null,bigF:'all',scanning:false,remind:false,ver:'',winget:false,rels:null,upErr:'',checking:false};
 let busy=0;
 async function work(f){busy++;$('.bar').classList.add('on');try{return await f()}catch(e){toast(tr`Hata: ${say(e.message)}`)}finally{if(!--busy){$('.bar').classList.remove('on');render()}}}
 const save=()=>call('save',{text:JSON.stringify({dark:S.dark,quarantine:S.quarantine,level:S.level,notify:S.notify,lang:S.lang})}).catch(()=>{});
@@ -93,7 +93,7 @@ programs(){const l=shown(),max=Math.max(1,...S.programs.map(p=>p.bytes)),one=S.s
       h('dl',null,[[tr('Yayımcı'),one.Publisher],[tr('Boyut'),one.bytes?bytes(one.bytes):''],[tr('Son kullanım (tahmini)'),ago(one)],[tr('Kurulum'),date(one.Date)],[tr('Sürüm'),one.Version],[tr('Konum'),one.Location]].filter(x=>x[1]).map(([a,b])=>h('div',null,h('dt',null,a),h('dd.num',null,b)))),
       h('div.acts',null,one.Broken?null:btn('pri','trash-2',tr('Kaldır'),()=>wizard([one])),!isStore(one)&&btn(one.Broken?'pri':'','crosshair',tr('Zorla kaldır'),()=>wizard([one],true)),one.Location&&btn('','folder-open',tr('Klasörünü aç'),async()=>{if(!await call('open',{path:one.Location}))toast(tr('Klasör artık yok.'))}))]
      :empty('mouse-pointer-click',tr('Ayrıntılarını görmek için bir program seç.')))),
-   S.marked.size>0&&h('div.bulk',null,h('span.num',null,tr`${S.marked.size} seçili, ${bytes(total(S.programs.filter(p=>S.marked.has(p.id))))}`),h('button.lnk',{onclick:()=>{S.marked.clear();render()}},tr('Seçimi bırak')),btn('pri','trash-2',tr('Sırayla kaldır'),()=>wizard(S.programs.filter(p=>S.marked.has(p.id))))))},
+   S.marked.size>0&&h('div.bulk',null,h('span.num',null,tr`${S.marked.size} seçili, ${bytes(total(S.programs.filter(p=>S.marked.has(p.id))))}`),h('button.lnk',{onclick:()=>{S.marked.clear();render()}},tr('Seçimi bırak')),btn('pri','trash-2',tr('Toplu kaldır'),()=>wizard(S.programs.filter(p=>S.marked.has(p.id))))))},
 windows(){const c=S.catalog,n=c?c.filter(x=>x.on).length:0,I={Edge:'globe',Copilot:'sparkles',Recall:'history',OneDrive:'cloud',Teams:'users',Outlook:'mail',Mail:'mail',Xbox:'gamepad-2',Clipchamp:'clapperboard',Widgets:'panels-top-left',Bing:'newspaper',Phone:'smartphone',Solitaire:'spade',Media:'play'};
   return h('section.page',null,head(tr('Microsoft uygulamaları'),tr('Windows ile gelenlerden kurulu olanlar. Normal yolla silinmeyenler zorlanır. WebView2 ve Microsoft Store korunur; Riva da WebView2 kullanır.')),
    h('div.scroll',{'data-keep':'c',style:{flex:1}},!c?empty('package-search',tr('Uygulamalar aranıyor')):!c.length?empty('circle-check',tr('Kaldırılabilecek Microsoft uygulaması kalmamış.')):h('div.grid',null,c.map(x=>h('label.pick.card',null,h('div.ic',null,ic(I[x.Id]||'app-window')),h('div',null,h('b',null,say(x.Name)),x.Desc&&h('small',null,say(x.Desc))),h('input.ck',{type:'checkbox',checked:!!x.on,'data-f':'c'+x.Id,onchange:e=>{x.on=e.target.checked;render()}}))))),
@@ -129,9 +129,9 @@ quar(){const q=S.quar,g=new Map();(q||[]).forEach(x=>{const k=x.Program||tr('Di�
    h('div.card.list',{'data-keep':'q',style:{flex:1}},!q?empty('archive-restore',tr('Okunuyor')):!q.length?empty('archive-restore',tr('Karantina boş.')):[...g].map(([k,l])=>{const ids=l.map(x=>x.Id),by=l.reduce((a,x)=>a+x.Bytes,0),d=l.map(x=>x.Date).sort().pop();
      return h('div.lrow',null,h('div.ic',null,k[0].toLocaleUpperCase(LC)),h('div',null,h('b.el',null,k),h('small.el',{title:l.map(x=>x.Original).join('\n')},tr`${l.length} öğe · ${bytes(by)} · ${new Date(d).toLocaleDateString(LC)}`)),btn('','undo-2',tr('Geri yükle'),()=>quarAct('Restore-Quarantine',ids,k)),btn('','trash-2',tr('Kalıcı sil'),()=>quarAct('Clear-Quarantine',ids,k)))})))},
 update(){const n=fresh(),R=S.rels,news=R?R.filter(r=>r.newer):[],list=n?news:R||[];
-  const state=S.checking?['refresh-cw',tr('Denetleniyor'),tr('GitHub\'daki sürümlere bakılıyor.')]:n?['circle-arrow-up',tr`Riva ${n.version} hazır`,tr`Kurulu sürüm ${S.ver}. İndirme ${bytes(n.size)}. Ayarların ve karantinan aynen kalır.`]:S.upErr?['triangle-alert',tr('Denetlenemedi'),S.upErr]:R?['circle-check',tr('En yeni sürümü kullanıyorsun'),tr`Kurulu sürüm ${S.ver}.`]:['circle-arrow-up',`Riva ${S.ver}`,tr('Yeni sürüm var mı diye henüz bakılmadı.')];
+  const state=S.checking?['refresh-cw',tr('Denetleniyor'),tr('GitHub\'daki sürümlere bakılıyor.')]:n?['circle-arrow-up',tr`Riva ${n.version} hazır`,S.winget?tr('Riva\'yı winget ile kurdun. Güncellemek için Riva\'yı kapat, Terminal\'de bu komutu çalıştır. Yeni sürüm winget\'e birkaç gün geç gelebilir.'):tr`Kurulu sürüm ${S.ver}. İndirme ${bytes(n.size)}. Ayarların ve karantinan aynen kalır.`]:S.upErr?['triangle-alert',tr('Denetlenemedi'),S.upErr]:R?['circle-check',tr('En yeni sürümü kullanıyorsun'),tr`Kurulu sürüm ${S.ver}.`]:['circle-arrow-up',`Riva ${S.ver}`,tr('Yeni sürüm var mı diye henüz bakılmadı.')];
   return h('section.page',null,head(tr('Güncelleme'),tr('Yeni sürüm GitHub\'dan indirilir, doğrulanır ve eskisinin yerine konur. Sen istemeden hiçbir şey inmez.')),
-   h('div.card.upd'+(n?'.new':''),null,h('div.upi'+(S.checking?'.spin':''),null,ic(state[0])),h('div',{role:'status'},h('h2',null,state[1]),h('p.dim',null,state[2])),n&&!S.checking?btn('pri','download',tr('Şimdi güncelle'),()=>installUpdate(n)):btn('','refresh-cw',tr('Denetle'),()=>checkUpdates(),S.checking)),
+   h('div.card.upd'+(n?'.new':''),null,h('div.upi'+(S.checking?'.spin':''),null,ic(state[0])),h('div',{role:'status'},h('h2',null,state[1]),h('p.dim',null,state[2])),n&&!S.checking?(S.winget?h('code.cmd',null,WINGET):btn('pri','download',tr('Şimdi güncelle'),()=>installUpdate(n))):btn('','refresh-cw',tr('Denetle'),()=>checkUpdates(),S.checking)),
    h('div.card.list.rels',{'data-keep':'u',style:{flex:1}},list.length?list.map(r=>h('article.rel',null,h('div',null,h('b.num',null,r.version),r.date&&h('small.dim.num',null,r.date.split('-').reverse().join('.')),r.version===S.ver&&h('span.tag.ok',null,tr('Kurulu'))),notes(r).length?h('ul',null,notes(r).map(t=>h('li',null,t))):h('p.dim',null,tr('Bu sürüm için not yazılmamış.')))):empty('scroll-text',S.checking?tr('Sürüm notları okunuyor'):tr('Sürüm notları denetlemeden sonra burada görünür.'))),
    h('div.act',null,sw(tr('Yeni sürüm çıkınca haber ver'),S.notify,e=>{S.notify=e.target.checked;save();if(S.notify)checkUpdates(true)}),h('span.dim',null,tr('Açılışta ve 6 saatte bir bakılır.'))))}};
 // ---- disk haritası (kareye yakın yerleşim)
@@ -155,37 +155,75 @@ async function runDialog(title,sub,f){const log=newLog(),st=h('div'),close=btn('
   busy++;$('.bar').classList.add('on');try{await f()}catch(e){addLog('- [HATA] '+e.message)}busy--;if(!busy)$('.bar').classList.remove('on');result(st,log);sink=null;close.disabled=false;close.focus();m.v.onEsc=end;await p}
 function result(st,log,text){const bad=!!log.bad;st.replaceChildren(h('div.done'+(bad?'.bad':''),null,ic(bad?'triangle-alert':'circle-check'),h('h2',null,S.test?tr('Deneme bitti, hiçbir şey değişmedi'):text||(bad?tr('Bitti, ama bazı adımlar atlandı'):tr('Tamamlandı')))))}
 
-/** Kaldırma akışı: seçenekler > kaldırma > kalıntılar > sonuç. Birden çok program sırayla işlenir. */
-async function wizard(list,force){if(!list.length||$('.veil'))return;let changed=false;
-  for(let i=0;i<list.length;i++){const r=await wizardOne(list[i],!!force||(list.length===1&&false),i,list.length,changed);changed=changed||r.changed;if(r.stop)break}
-  if(changed)await refreshAll()}
-function wizardOne(p,force,i,n,had){return new Promise(res=>{
-  const body=h('div.db'),foot=h('div.df'),steps=h('div.steps'),sub=h('p.dim'),store=isStore(p);let changed=false,running=false,found=[],rp=!had;
+/** Tek program: seçenekler > kaldırma > kalıntılar > sonuç. Birden çok program toplu kaldırmaya gider. */
+async function wizard(list,force){if(!list.length||$('.veil'))return;if(list.length>1)return batch(list);if((await wizardOne(list[0],!!force)).changed)await refreshAll()}
+const programArg=p=>({Name:p.Name,Publisher:p.Publisher,Kind:p.Kind,Folder:p.Folder,Uninstall:p.Uninstall,Quiet:p.Quiet,Key:p.Key,KeyName:p.KeyName,Trace:p.Trace||''});
+const levels=()=>{const opt=(v,t,s)=>h('label.opt',null,h('input',{type:'radio',name:'lv',checked:S.level===v,onchange:()=>S.level=v}),h('span',null,h('b',null,t),h('small',null,s)));
+  return h('div',{style:{marginBottom:'18px'}},opt(1,tr('Güvenli'),tr('Yalnızca kurulum klasörü ve ona bağlı kayıtlar.')),opt(2,tr('Dengeli (önerilen)'),tr('Ayrıca program adıyla eşleşen ayar klasörleri ve kayıt anahtarları.')),opt(3,tr('Derin'),tr('Daha çok yere bakar. Listeyi silmeden önce dikkatle incele.')))};
+const leftRow=(x,upd)=>h('label.lo',null,h('input.ck',{type:'checkbox',checked:x.on,onchange:e=>{x.on=e.target.checked;upd()}}),h('b',null,TYPE[x.Type]||say(x.Type),x.Traced&&h('span.tag.ok',null,tr('İzlendi'))),h('span',null,x.Target));
+/** Toplu kaldırma: bir kez sorar, hepsini sırayla kaldırır, kalıntıları en sonda tek listede gösterir. */
+const BST={wait:['clock',tr('Sırada')],run:['loader-circle',tr('Kaldırılıyor')],gone:['circle-check',tr('Kaldırıldı')],bare:['unplug',tr('Kaldırıcısı bozuk, kalıntıları aranacak')],stay:['triangle-alert',tr('Hâlâ kurulu')],skip:['circle-minus',tr('Kaldırılmadı')],swept:['circle-check',tr('Kalıntıları kaldırıldı')]};
+function batch(list){return new Promise(res=>{
+  const R=list.map(p=>({p,st:p.Broken&&!isStore(p)?'bare':'wait',left:[]})),rows=h('div.brs',{role:'list'}),body=h('div.db'),foot=h('div.df'),steps=h('div.steps'),sub=h('p.dim',{role:'status'}),names=[tr('Seçenekler'),tr('Kaldırma'),tr('Kalıntılar'),tr('Sonuç')];
+  let rp=true,running=false,stop=false,changed=false;const log=newLog();sink=null;
+  const m=modal('',h('div.dh',null,h('div.ic',null,ic('layers')),h('div',null,h('h2',null,tr`${R.length} programı kaldır`),sub)),steps,body,foot);
+  const end=()=>{if(running)return;sink=null;m.close();res();if(changed)refreshAll()};m.v.onEsc=end;
+  const step=(k,s)=>{sub.textContent=s;steps.replaceChildren(...names.map((x,n)=>h('div'+(n<=k?'.on':''),{'aria-current':n===k?'step':null},x)))};
+  const draw=()=>rows.replaceChildren(...R.map(r=>h('div.br.'+r.st,{role:'listitem'},app(r.p),h('b.el',null,r.p.title),h('span',null,ic(BST[r.st][0]),BST[r.st][1]))));
+  const show=()=>{body.replaceChildren(rows,log);sink=log;draw();const e=$('.br.run',rows);if(e)e.scrollIntoView({block:'nearest'})};
+  const bar=async f=>{running=true;busy++;$('.bar').classList.add('on');try{await f()}catch(e){addLog('- [HATA] '+e.message)}finally{running=false;if(!--busy)$('.bar').classList.remove('on')}};
+  const finish=t=>{const st=h('div');R.forEach(r=>{if(r.st==='bare'||r.st==='wait')r.st='skip'});draw();body.replaceChildren(st,rows,log);const n=R.filter(r=>r.st==='gone'||r.st==='swept').length;result(st,log,t||tr`${n} program kaldırıldı`);
+    if(R.some(r=>r.st==='stay'))st.append(h('p.dim',{style:{marginBottom:'14px'}},tr('Hâlâ kurulu olanların kalıntılarına dokunulmadı. Kaldırıcısını iptal ettiysen yeniden dene, bozuksa Zorla kaldır\'ı kullan.')));
+    step(3,S.quarantine?tr('Kalıntıları Karantina sayfasından geri alabilirsin.'):'');foot.replaceChildren(btn('pri','',tr('Kapat'),end));foot.lastChild.focus()};
+  const pick=()=>{const L=R.filter(r=>r.left.length),all=()=>L.flatMap(r=>r.left);step(2,tr`${all().length} kalıntı bulundu. İşaretsiz gelenler kişisel ayar veya veri içerebilir.`);
+    const go=btn('red','trash-2','',async()=>{const k=all().filter(x=>x.on).length;if(!S.quarantine&&!S.test&&!await ask(tr('Kalıcı olarak silinsin mi?'),tr`${k} öğe karantinaya alınmadan silinecek. Klasörler geri getirilemez.`,tr('Kalıcı sil'),true))return;
+      save();changed=!S.test;show();step(2,S.quarantine?tr('Karantinaya alınıyor'):tr('Siliniyor'));foot.replaceChildren(h('span.dim.l',null,tr('Pencereyi kapatma')));
+      await bar(async()=>{for(const r of L){const items=r.left.filter(x=>x.on).map(x=>({Type:x.Type,Target:x.Target}));if(!items.length)continue;addLog('- === '+r.p.title+' ===');
+        try{await eng('Remove-Leftovers',{Items:items,Quarantine:S.quarantine,ProgramName:r.p.title});if(r.st==='bare')r.st='swept'}catch(e){addLog('- [HATA] '+e.message)}draw()}});finish()});
+    const upd=()=>{const k=all().filter(x=>x.on).length;go.disabled=!k;go.lastChild.textContent=S.quarantine?tr`${k} öğeyi karantinaya al`:tr`${k} öğeyi kalıcı sil`;go.className='btn '+(S.quarantine?'pri':'red')};
+    const list=()=>{body.replaceChildren(...L.map(r=>h('section.grp',null,h('h3',null,app(r.p),h('span.el',null,r.p.title)),r.left.map(x=>leftRow(x,upd)))),h('div',{style:{marginTop:'16px'}},sw(tr('Karantinaya al (sonra geri alabilirsin)'),S.quarantine,e=>{S.quarantine=e.target.checked;upd()})));upd()};
+    list();const mark=v=>{all().forEach(x=>x.on=v);list()};foot.replaceChildren(h('div.l',null,btn('','',tr('Tümünü seç'),()=>mark(true)),btn('','',tr('Hiçbiri'),()=>mark(false))),btn('','',tr('Silmeden bitir'),()=>{sink=log;finish()}),go);go.focus()};
+  const begin=async()=>{save();show();let ok=true;foot.replaceChildren(h('span.dim.l',null,tr('Pencereyi kapatma')),btn('','circle-stop',tr('Bundan sonra dur'),e=>{stop=true;e.currentTarget.disabled=true;sub.textContent=tr('Açık olan bitince durulacak.')}));
+    await bar(async()=>{if(rp){step(1,tr('Geri yükleme noktası oluşturuluyor'));ok=false;ok=(await eng('New-SafetyPoint')).includes(true)}});
+    if(!ok)return finish(tr('Geri yükleme noktası oluşturulamadı, hiçbir şey silinmedi'));
+    await bar(async()=>{let k=0;const N=R.filter(r=>r.st==='wait');for(const r of N){k++;if(stop){r.st='skip';continue}r.st='run';draw();show();step(1,`${k}/${N.length} · `+tr('Programın kendi penceresi açılırsa oradaki adımları izle.'));changed=changed||!S.test;
+        try{await eng('Invoke-ProgramUninstall',{Program:programArg(r.p),RestorePoint:false});r.st=!S.test&&(await eng('Test-StillInstalled',{Program:programArg(r.p)})).includes(true)?'stay':'gone'}catch(e){addLog('- [HATA] '+e.message);r.st='stay'}draw()}
+      // Penceresi geç kapanan kaldırıcılar bu arada bitmiş olabilir
+      for(const r of R)if(r.st==='stay'&&!(await eng('Test-StillInstalled',{Program:programArg(r.p)})).includes(true))r.st='gone';
+      if(stop)R.forEach(r=>{if(r.st==='bare')r.st='skip'});
+      step(2,tr('Kalıntılar aranıyor'));foot.replaceChildren(h('span.dim.l',null,tr('Pencereyi kapatma')));const seen=new Set();
+      for(const r of R)if((r.st==='gone'||r.st==='bare')&&!isStore(r.p))for(const x of await eng('Find-Leftovers',{Program:programArg(r.p),Level:S.level})){const key=x.Type+'|'+x.Target.toLowerCase();if(!seen.has(key)){seen.add(key);r.left.push({...x,on:x.Selected})}}});
+    draw();R.some(r=>r.left.length)?pick():finish()};
+  step(0,tr('Bir kez sorulur. Programlar sırayla kaldırılır, kalıntılar sonda tek listede gösterilir.'));draw();
+  body.replaceChildren(rows,h('div',{style:{marginTop:'18px'}},levels(),sw(tr('Önce Windows geri yükleme noktası oluştur'),rp,e=>rp=e.target.checked)));
+  foot.replaceChildren(btn('','',tr('Vazgeç'),end),btn('pri','trash-2',tr`${R.length} programı kaldır`,begin));foot.lastChild.focus()})}
+function wizardOne(p,force){return new Promise(res=>{
+  const body=h('div.db'),foot=h('div.df'),steps=h('div.steps'),sub=h('p.dim'),store=isStore(p);let changed=false,running=false,found=[],rp=true;
   const names=store?[tr('Seçenekler'),tr('Kaldırma'),tr('Sonuç')]:force?[tr('Seçenekler'),tr('Kalıntılar'),tr('Sonuç')]:[tr('Seçenekler'),tr('Kaldırma'),tr('Kalıntılar'),tr('Sonuç')];
   const m=modal('',h('div.dh',null,app(p),h('div',null,h('h2.el',null,p.title),sub)),steps,body,foot);
-  const end=stop=>{sink=null;m.close();res({changed,stop})};m.v.onEsc=()=>{if(!running)end(true)};
-  const step=(name,s)=>{sub.textContent=(n>1?`${i+1}/${n} · `:'')+s;const at=names.indexOf(name);steps.replaceChildren(...names.map((x,k)=>h('div'+(k<=at?'.on':''),{'aria-current':k===at?'step':null},x)))};
+  const end=()=>{sink=null;m.close();res({changed})};m.v.onEsc=()=>{if(!running)end()};
+  const step=(name,s)=>{sub.textContent=s;const at=names.indexOf(name);steps.replaceChildren(...names.map((x,k)=>h('div'+(k<=at?'.on':''),{'aria-current':k===at?'step':null},x)))};
   const run=async(name,s,f)=>{running=true;step(name,s);foot.replaceChildren(h('span.dim.l',null,tr('Pencereyi kapatma')));if(!body.contains(sink))body.replaceChildren(newLog());busy++;$('.bar').classList.add('on');try{return await f()}catch(e){addLog('- [HATA] '+e.message);finish();return undefined}finally{running=false;if(!--busy)$('.bar').classList.remove('on')}};
-  const finish=t=>{const log=body.querySelector('.log')||newLog(),st=h('div');body.replaceChildren(st,log);result(st,log,t);step(tr('Sonuç'),S.quarantine&&!store?tr('Kalıntıları Karantina sayfasından geri alabilirsin.'):'');foot.replaceChildren(btn('pri','',i<n-1?tr('Sıradakine geç'):tr('Kapat'),()=>end(false)));foot.lastChild.focus()};
-  const prog=()=>({Name:p.Name,Publisher:p.Publisher,Kind:p.Kind,Folder:p.Folder,Uninstall:p.Uninstall,Quiet:p.Quiet,Key:p.Key,KeyName:p.KeyName,Trace:p.Trace||''});
+  const finish=t=>{const log=body.querySelector('.log')||newLog(),st=h('div');body.replaceChildren(st,log);result(st,log,t);step(tr('Sonuç'),S.quarantine&&!store?tr('Kalıntıları Karantina sayfasından geri alabilirsin.'):'');foot.replaceChildren(btn('pri','',tr('Kapat'),end));foot.lastChild.focus()};
+  const prog=()=>programArg(p);
   const NOPOINT=tr('Geri yükleme noktası oluşturulamadı, hiçbir şey silinmedi');
   const scan=async()=>{const r=await run(tr('Kalıntılar'),tr('Kalıntılar aranıyor'),()=>eng('Find-Leftovers',{Program:prog(),Level:S.level}));if(!r)return;found=r.map(x=>({...x,on:x.Selected}));if(!found.length)return finish(force?tr('Bu programa ait bir şey bulunamadı'):tr('Temiz, kalıntı kalmamış'));pick()};
   const pick=()=>{step(tr('Kalıntılar'),tr`${found.length} kalıntı bulundu. İşaretsiz gelenler kişisel ayar veya veri içerebilir.`);const log=sink;
     const go=btn('red','trash-2','',async()=>{const items=found.filter(x=>x.on).map(x=>({Type:x.Type,Target:x.Target}));if(!S.quarantine&&!S.test&&!await ask(tr('Kalıcı olarak silinsin mi?'),tr`${items.length} öğe karantinaya alınmadan silinecek. Klasörler geri getirilemez.`,tr('Kalıcı sil'),true))return;save();body.replaceChildren(log);sink=log;changed=!S.test;const ok=await run(tr('Kalıntılar'),S.quarantine?tr('Karantinaya alınıyor'):tr('Siliniyor'),async()=>{await eng('Remove-Leftovers',{Items:items,Quarantine:S.quarantine,ProgramName:p.title});return true});if(ok)finish()});
     const upd=()=>{const k=found.filter(x=>x.on).length;go.disabled=!k;go.lastChild.textContent=S.quarantine?tr`${k} öğeyi karantinaya al`:tr`${k} öğeyi kalıcı sil`;go.className='btn '+(S.quarantine?'pri':'red')};
-    const draw=()=>{body.replaceChildren(h('div',null,found.map(x=>h('label.lo',null,h('input.ck',{type:'checkbox',checked:x.on,onchange:e=>{x.on=e.target.checked;upd()}}),h('b',null,TYPE[x.Type]||say(x.Type),x.Traced&&h('span.tag.ok',null,tr('İzlendi'))),h('span',null,x.Target)))),h('div',{style:{marginTop:'16px'}},sw(tr('Karantinaya al (sonra geri alabilirsin)'),S.quarantine,e=>{S.quarantine=e.target.checked;upd()})));upd()};
+    const draw=()=>{body.replaceChildren(h('div',null,found.map(x=>leftRow(x,upd))),h('div',{style:{marginTop:'16px'}},sw(tr('Karantinaya al (sonra geri alabilirsin)'),S.quarantine,e=>{S.quarantine=e.target.checked;upd()})));upd()};
     draw();const all=v=>{found.forEach(x=>x.on=v);draw()};foot.replaceChildren(h('div.l',null,btn('','',tr('Tümünü seç'),()=>all(true)),btn('','',tr('Hiçbiri'),()=>all(false))),btn('','',tr('Silmeden bitir'),()=>{body.replaceChildren(log);sink=log;finish(force?tr('Hiçbir şey silinmedi'):tr('Kalıntılar bırakıldı'))}),go);go.focus()};
   const begin=async()=>{save();changed=!S.test&&(!force||rp);
     if(force){if(rp){const ok=await run(tr('Kalıntılar'),tr('Geri yükleme noktası oluşturuluyor'),()=>eng('New-SafetyPoint'));if(!ok)return;if(!ok.includes(true))return finish(NOPOINT)}return scan()}
     const ok=await run(tr('Kaldırma'),store?tr('Kaldırılıyor'):tr('Programın kendi penceresi açılırsa oradaki adımları izle.'),()=>eng('Invoke-ProgramUninstall',{Program:prog(),RestorePoint:rp}));if(!ok)return;if(!ok.includes(true))return finish(NOPOINT);if(store)return finish();
-    if(!S.test){const still=await run(tr('Kaldırma'),tr('Kontrol ediliyor'),()=>eng('Test-StillInstalled',{Program:prog()}));if(!still)return;if(still.includes(true)){step(tr('Kaldırma'),tr('Program hâlâ kurulu görünüyor.'));body.prepend(h('div.done.bad',null,ic('triangle-alert'),h('p',null,tr('Kaldırıcının penceresi açıksa önce onu bitir. İptal ettiysen burada dur. Kaldırıcı bozuksa kalıntıları arayıp zorla silebilirsin.'))));foot.replaceChildren(btn('','',n>1?tr('Bunu atla'):tr('Dur'),()=>end(n<2)),btn('pri','scan-search',tr('Kalıntıları ara'),scan));return}}
+    if(!S.test){const still=await run(tr('Kaldırma'),tr('Kontrol ediliyor'),()=>eng('Test-StillInstalled',{Program:prog()}));if(!still)return;if(still.includes(true)){step(tr('Kaldırma'),tr('Program hâlâ kurulu görünüyor.'));body.prepend(h('div.done.bad',null,ic('triangle-alert'),h('p',null,tr('Kaldırıcının penceresi açıksa önce onu bitir. İptal ettiysen burada dur. Kaldırıcı bozuksa kalıntıları arayıp zorla silebilirsin.'))));foot.replaceChildren(btn('','',tr('Dur'),end),btn('pri','scan-search',tr('Kalıntıları ara'),scan));return}}
     return scan()};
   step(tr('Seçenekler'),force?tr('Kendi kaldırıcısı çalıştırılmadan aranıp silinir.'):store?tr('Tüm kullanıcılardan kaldırılır.'):tr('Önce kendi kaldırıcısı çalışır, sonra kalıntılar aranır.'));
-  const opt=(v,t,s)=>h('label.opt',null,h('input',{type:'radio',name:'lv',checked:S.level===v,onchange:()=>S.level=v}),h('span',null,h('b',null,t),h('small',null,s)));
-  body.replaceChildren(...[!store&&h('div',{style:{marginBottom:'18px'}},opt(1,tr('Güvenli'),tr('Yalnızca kurulum klasörü ve ona bağlı kayıtlar.')),opt(2,tr('Dengeli (önerilen)'),tr('Ayrıca program adıyla eşleşen ayar klasörleri ve kayıt anahtarları.')),opt(3,tr('Derin'),tr('Daha çok yere bakar. Listeyi silmeden önce dikkatle incele.'))),sw(tr('Önce Windows geri yükleme noktası oluştur'),rp,e=>rp=e.target.checked)].filter(Boolean));
-  foot.replaceChildren(btn('','',tr('Vazgeç'),()=>end(true)),btn('pri',force?'scan-search':'trash-2',force?tr('Kalıntıları ara'):tr('Kaldır'),begin));foot.lastChild.focus()})}
+  body.replaceChildren(...[!store&&levels(),sw(tr('Önce Windows geri yükleme noktası oluştur'),rp,e=>rp=e.target.checked)].filter(Boolean));
+  foot.replaceChildren(btn('','',tr('Vazgeç'),end),btn('pri',force?'scan-search':'trash-2',force?tr('Kalıntıları ara'):tr('Kaldır'),begin));foot.lastChild.focus()})}
 // ---- güncelleme
 const notes=r=>en&&r.notesEn&&r.notesEn.length?r.notesEn:r.notes;
+const WINGET='winget upgrade utkuince07.RivaUninstaller';
 const fresh=()=>S.rels&&S.rels[0]&&S.rels[0].newer?S.rels[0]:null;
 /** quiet: kendiliğinden denetim; hata gösterilmez, bulunca bir kez haber verilir. */
 async function checkUpdates(quiet){if(S.checking)return;S.checking=true;S.upErr='';if(S.page==='update')render();const had=fresh();
@@ -235,6 +273,6 @@ function theme(d,quiet){S.dark=d;document.documentElement.dataset.theme=d?'dark'
 function setTest(v){S.test=v;$('#test').checked=v;render()}
 (async()=>{if(en)for(const e of document.querySelectorAll('[data-t]')){if(e.ariaLabel)e.setAttribute('aria-label',tr(e.ariaLabel));else e.textContent=tr(e.textContent)}$('#lng').append(ic('languages'),en?'Türkçe':'English');$('#lng').onclick=language;$('#kb').prepend(ic('search'));$('#kb').onclick=palette;$('#dark').onchange=e=>theme(e.target.checked);$('#test').onchange=e=>setTest(e.target.checked);$('.test').prepend(ic('flask-conical'));
   try{const s=JSON.parse(await call('load')||'{}');if(typeof s.dark==='boolean')S.dark=s.dark;if(typeof s.quarantine==='boolean')S.quarantine=s.quarantine;if([1,2,3].includes(s.level))S.level=s.level;if(typeof s.notify==='boolean')S.notify=s.notify}catch{}
-  try{const a=await call('about');S.ver=a.version;if(a.from&&a.from!==a.version)toast(tr`Riva ${a.version} sürümüne güncellendi.`)}catch{}
+  try{const a=await call('about');S.ver=a.version;S.winget=!!a.winget;if(a.from&&a.from!==a.version)toast(tr`Riva ${a.version} sürümüne güncellendi.`)}catch{}
   const auto=()=>S.notify&&checkUpdates(true);setTimeout(auto,5000);setInterval(auto,6*36e5);
   theme(S.dark,true);await work(async()=>{await soft(loadDisk);await soft(async()=>{S.remind=await call('remind')});await loadPrograms();for(const f of[loadAuto,loadQuar,loadTrace,loadJunk])await soft(f)})})();

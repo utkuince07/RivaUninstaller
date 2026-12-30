@@ -76,11 +76,12 @@ namespace Riva
                 case "updates":
                     releases = await Task.Run(() => Updater.Fetch());
                     return new Dictionary<string, object> { { "releases", releases.Select(r => new Dictionary<string, object> { { "version", r.Version.ToString(3) }, { "date", r.Date }, { "size", r.Size }, { "notes", r.Notes }, { "notesEn", r.NotesEn }, { "newer", r.Version > Updater.Current } }).ToList() } };
-                case "about": return new Dictionary<string, object> { { "version", Updater.Current.ToString(3) }, { "from", Program.UpdatedFrom } };
+                case "about": return new Dictionary<string, object> { { "version", Updater.Current.ToString(3) }, { "from", Program.UpdatedFrom }, { "winget", Updater.Winget } };
                 case "update":
                     // Yalnızca denetlenmiş listedeki en yeni sürüm kurulur; eskiye dönülmez
                     var next = releases.FirstOrDefault();
                     if (next == null || next.Version <= Updater.Current) throw new InvalidOperationException("Kurulacak yeni sürüm yok");
+                    if (Updater.Winget) throw new InvalidOperationException("Riva winget ile kurulmuş. Güncellemek için: winget upgrade utkuince07.RivaUninstaller");
                     if (updating || writing > 0) throw new InvalidOperationException("Önce süren işlemin bitmesini bekle");
                     updating = true;
                     try

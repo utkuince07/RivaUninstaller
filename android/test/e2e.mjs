@@ -54,6 +54,15 @@ try {
   await js(`go('left');1`); await wait(1500); shot('karantina');
   await js(`kact('restore',S.kept[0]);1`); await until('geri yükleme', () => js('S.kept.length===0')); ok('geri yüklendi', sh('cat /sdcard/com.riva.kurban/a/b.txt') === 'veri');
   await js(`call('quarantine',{paths:['/storage/emulated/0/com.riva.kurban'],label:'x'})`); await js(`call('kept').then(k=>call('purge',{item:k[0].id}))`); ok('kalıcı silindi', sh('ls /sdcard/RivaKarantina') === '');
+  // büyük dosyalar: gerçek bir video, listelenmemesi gereken uygulama alanı ve küçük dosya
+  sh('mkdir -p /sdcard/Movies /sdcard/Download; screenrecord --time-limit 2 --size 480x800 /sdcard/Movies/kucuk.mp4; cp /sdcard/Movies/kucuk.mp4 /sdcard/Movies/riva-video.mp4; dd if=/dev/zero bs=1048576 count=60 >> /sdcard/Movies/riva-video.mp4 2>/dev/null; dd if=/dev/zero of=/sdcard/Download/riva-arsiv.zip bs=1048576 count=80 2>/dev/null');
+  await js(`go('big');1`); await until('büyük dosyalar', () => js(`!!S.big&&!busy`)); await wait(2500); shot('buyuk'); const big = await js(`S.big.map(f=>f.path)`); console.log('büyük:', big.join(' '));
+  const vid = '/storage/emulated/0/Movies/riva-video.mp4', zip = '/storage/emulated/0/Download/riva-arsiv.zip'; ok('büyük dosyalar sıralı', big.indexOf(zip) >= 0 && big.indexOf(vid) > big.indexOf(zip) && !big.some(p => /kucuk/.test(p)));
+  if (+sh('getprop ro.build.version.sdk') >= 29) ok('video küçük resmi', String(await js(`S.thumbs['${vid}']`)).startsWith('data:image/webp'));
+  ok('listede olmayan silinmez', await js(`call('bigDelete',{paths:['/storage/emulated/0/Movies/kucuk.mp4']}).then(b=>b.length)`) === 1 && sh('ls /sdcard/Movies').includes('kucuk'));
+  await js(`document.querySelectorAll('.row .ck').forEach(c=>{if(/riva-(video|arsiv)/.test(c.getAttribute('aria-label')))c.click()});1`); await js(`[...document.querySelectorAll('.row .ck')].filter(c=>!c.checked&&/riva-(video|arsiv)/.test(c.getAttribute('aria-label'))).forEach(c=>c.click());1`); ok('ikisi seçildi', await js('S.bigOn.size') === 2);
+  await js(`document.querySelector('.bulk .red').click();1`); await wait(500); shot('buyuk-onay'); await js(`document.querySelector('.sheet .red').click();1`); await until('silme', () => js(`!busy&&!S.big.some(f=>/riva-/.test(f.path))`));
+  ok('dosyalar silindi, küçük dosya duruyor', !/riva-/.test(sh('ls /sdcard/Movies /sdcard/Download')) && sh('ls /sdcard/Movies').includes('kucuk')); sh('rm /sdcard/Movies/kucuk.mp4');
   sh('input keyevent 4'); await wait(800); ok('geri tuşu özete döner', await js('S.page') === 'home');
   ok('arayüzde hata yok', (await js('hatalar.join()')) === ''); ok('çökme yok', !adb('logcat', '-d', '-s', 'AndroidRuntime:E').toString().includes(PKG));
 

@@ -101,6 +101,18 @@ try {
   await S('go("windows")'); await idle(); await page.locator('.pick', { hasText: 'Microsoft Edge' }).locator('input').check(); await page.locator('.act').getByLabel('Önce geri yükleme noktası oluştur').setChecked(false); await shot('microsoft'); await page.locator('.act').getByRole('button', { name: /uygulamayı kaldır/ }).click(); await B(/^Kaldır$/).click(); await until(() => B(/^Kapat$/).isEnabled(), 400000, 'Edge'); const t3 = await dlg.innerText(); console.log(t3.split('\n').map(x => '   ' + x).join('\n')); await shot('edge'); await B(/^Kapat$/).click(); await idle();
   const E = process.env['ProgramFiles(x86)'] + '\\Microsoft\\'; ok(!existsSync(E + 'Edge\\Application\\msedge.exe'), 'Edge silindi'); ok(existsSync(E + 'EdgeWebView\\Application'), 'WebView2 duruyor, Riva çalışıyor');
 
+  console.log('== Toplu kaldırma');
+  const D3 = PF + '\\Riva Inatci', D4 = PF + '\\Riva Kirik';
+  ps(`Start-Process -Wait '${file(/^npp/)}' '/S'; Start-Process -Wait msiexec '/i "${file(/msi$/)}" /qn /norestart'; mkdir '${D3}','${D4}' | Out-Null; Copy-Item $env:SystemRoot\\System32\\where.exe '${D3}\\inatci.exe'; Copy-Item $env:SystemRoot\\System32\\where.exe '${D4}\\kirik.exe'; Set-Content '${D3}\\kaldir.cmd' '@exit /b 1'
+foreach($x in @('RivaInatci','Riva Inatci','${D3}','"${D3}\\kaldir.cmd"'),@('RivaKirik','Riva Kirik','${D4}','"${D4}\\yok.exe"')){$k='${UN}\\'+$x[0];New-Item $k -Force|Out-Null;New-ItemProperty $k DisplayName -Value $x[1]|Out-Null;New-ItemProperty $k InstallLocation -Value $x[2]|Out-Null;New-ItemProperty $k UninstallString -Value $x[3]|Out-Null;New-ItemProperty $k Publisher -Value 'Ornek Firma'|Out-Null}`);
+  await S('go("programs","all")'); await page.getByRole('button', { name: 'Yenile' }).click(); await wait(300); await idle();
+  for (const n of ['Notepad++', 'gsudo', 'Riva Inatci', 'Riva Kirik']) { await page.locator('#q').fill(n); await page.locator('.row .ck').first().check(); } await page.locator('#q').fill('');
+  await page.getByRole('button', { name: 'Toplu kaldır' }).click(); await shot('toplu-secenek'); await point(false); await B('4 programı kaldır').click(); await wait(2500); await shot('toplu-suruyor');
+  await B('Silmeden bitir').waitFor({ timeout: 300000 }); const T4 = await list(); console.log(T4.map(x => `   ${x.on ? '[x]' : '[ ]'} ${x.type} ${x.to}`).join('\n')); await shot('toplu-kalinti');
+  ok(T4.some(x => x.to === D4 && x.on), 'Kaldırıcısı bozuk programın klasörü listede'); ok(!T4.some(x => /Inatci/.test(x.to)), 'Hâlâ kurulu programın dosyaları listede değil');
+  await B(/karantinaya al$/).click(); await done(); const t5 = await dlg.innerText(); console.log(t5.split('\n').slice(0, 24).map(x => '   ' + x).join('\n')); await shot('toplu-sonuc'); ok(/3 program kaldırıldı|bazı adımlar/.test(t5) && /Hâlâ kurulu/.test(t5), 'Sonuç doğru sayıyor', t5.slice(0, 400)); await close();
+  const rest = await S('S.programs.map(p=>p.title)'); ok(!rest.some(x => /Notepad\+\+|gsudo|Riva Kirik/i.test(x)) && rest.includes('Riva Inatci'), 'Üçü gitti, kaldırılamayan listede'); ok(!existsSync(PF + '\\Notepad++') && !existsSync(D4) && existsSync(D3 + '\\inatci.exe'), 'Klasörler doğru'); ok(await S('S.quar.some(q=>q.Program==="Riva Kirik")'), 'Karantinada kendi adıyla duruyor');
+
   console.log('== Kurulum takibi');
   await S('go("trace")'); await idle(); await page.getByRole('button', { name: 'Kendim başlatacağım' }).click(); await until(() => page.getByRole('button', { name: 'Kurulum bitti' }).isEnabled(), 90000, 'takip');
   await page.getByRole('button', { name: 'Kurulum bitti' }).click(); await idle(); ok(await page.getByRole('button', { name: 'Kurulum bitti' }).count() === 1, 'Kurulum yapılmadan basınca takip sürüyor', await page.innerText('#view'));
