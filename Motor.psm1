@@ -526,6 +526,14 @@ function Invoke-ProgramUninstall {
 }
 
 function Find-Leftovers {
+    param($Program, [int]$Level = 1)
+    $seen = @{}
+    foreach ($i in @(Find-ProgramLeftovers $Program $Level)) { $seen["$($i.Type)|$($i.Target)"] = 1; $i }
+    # Kurulumu izlenmişse o sırada eklenenler de listeye girer
+    foreach ($i in @(Find-TraceLeftovers $Program)) { if (-not $seen["$($i.Type)|$($i.Target)"]) { $i } }
+}
+
+function Find-ProgramLeftovers {
     # Level: 1 güvenli, 2 orta (ada göre), 3 gelişmiş (daha çok yer)
     param($Program, [int]$Level = 1)
     $f = $Program.Folder
@@ -851,6 +859,158 @@ function Find-NameLeftovers {
 function Test-StillInstalled {
     param($Program)
     [bool]($Program.Key -and (Test-Path -LiteralPath $Program.Key))
+}
+
+# ---------------------------------------------------------------- Kurulum takibi
+# Kurulumdan önce ve sonra yalnızca adlar listelenir; fark, programın bıraktığı izdir. Dosya içeriği okunmaz.
+
+$script:TraceDir = "$env:ProgramData\RivaUninstaller\Izler"
+$script:UninstallRoots = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall'
+
+function Get-SystemMap {
+    $map = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+    $dirs = { param($d) try { [IO.Directory]::GetDirectories($d) } catch { } }
+    foreach ($b in @($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:ProgramData, $env:APPDATA, $env:LOCALAPPDATA, "$env:LOCALAPPDATA\Programs", "$($env:LOCALAPPDATA)Low")) {
+        if (-not $b) { continue }
+        foreach ($d in @(& $dirs $b)) {
+            if (Test-Match $d '\\(Temp|Packages|Microsoft|WindowsApps|RivaUninstaller|Package Cache|CrashDumps)$') { continue }
+            $null = $map.Add("Klasör|$d")
+            foreach ($x in @(& $dirs $d)) { $null = $map.Add("Klasör|$x") }
+        }
+    }
+    foreach ($h in 'HKCU:\Software', 'HKLM:\SOFTWARE', 'HKLM:\SOFTWARE\WOW6432Node') {
+        $k = Get-Item -LiteralPath $h -ErrorAction SilentlyContinue
+        if (-not $k) { continue }
+        foreach ($n in $k.GetSubKeyNames()) {
+            if (Test-Match $n '^(microsoft.*|windows.*|classes|policies|clients|wow6432node|registeredapplications|riva.*)$') { continue }
+            $null = $map.Add("Anahtar|$h\$n")
+            try { $c = $k.OpenSubKey($n); if ($c) { foreach ($m in $c.GetSubKeyNames()) { $null = $map.Add("Anahtar|$h\$n\$m") }; $c.Close() } } catch { }
+        }
+    }
+    foreach ($h in $script:UninstallRoots) { $k = Get-Item -LiteralPath $h -ErrorAction SilentlyContinue; if ($k) { foreach ($n in $k.GetSubKeyNames()) { $null = $map.Add("Kayıt|$h\$n") } } }
+    foreach ($n in (Get-Item -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Services').GetSubKeyNames()) { $null = $map.Add("Hizmet|$n") }
+    foreach ($t in @(Get-ScheduledTask -ErrorAction SilentlyContinue)) { if (-not (Test-Match $t.TaskPath '^\\(Microsoft|Riva)\\')) { $null = $map.Add("Görev|$($t.TaskPath)$($t.TaskName)") } }
+    foreach ($h in 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run') {
+        $k = Get-Item -LiteralPath $h -ErrorAction SilentlyContinue; if ($k) { foreach ($n in $k.GetValueNames()) { if ($n) { $null = $map.Add("Başlangıç|$h|$n") } } }
+    }
+    foreach ($d in @("$env:ProgramData\Microsoft\Windows\Start Menu", "$env:APPDATA\Microsoft\Windows\Start Menu", "$env:PUBLIC\Desktop", [Environment]::GetFolderPath('Desktop'))) {
+        if ($d) { foreach ($l in @(Get-ChildItem -LiteralPath $d -Filter *.lnk -Recurse -Force -ErrorAction SilentlyContinue)) { $null = $map.Add("Kısayol|$($l.FullName)") } }
+    }
+    , $map
+}
+
+function Start-InstallTrace {
+    # File boşsa kurulumu kullanıcı kendi başlatır.
+    param([string]$File = '')
+    if ($File -and -not ((Test-Match $File '^[a-z]:\\.+\.(exe|msi)$') -and (Test-Path -LiteralPath $File -PathType Leaf))) { throw 'Kurulum dosyası bulunamadı' }
+    Invoke-Step 'Kurulum takibini başlat' {
+        if (-not (Test-Path -LiteralPath $script:TraceDir)) { $null = New-Item -ItemType Directory -Path $script:TraceDir -Force -ErrorAction Stop }
+        $map = Get-SystemMap
+        $lines = @($File, (Get-Date).ToString('yyyy-MM-ddTHH:mm:ss')) + @($map)
+        [IO.File]::WriteAllLines("$script:TraceDir\bekleyen.txt", [string[]]$lines)
+        try {
+            if (Test-Match $File '\.msi$') { Start-Process -FilePath 'msiexec.exe' -ArgumentList "/i `"$File`"" -ErrorAction Stop }
+            elseif ($File) { Start-Process -FilePath $File -WorkingDirectory ([IO.Path]::GetDirectoryName($File)) -ErrorAction Stop }
+        } catch { Remove-Item -LiteralPath "$script:TraceDir\bekleyen.txt" -Force; throw }
+    }
+}
+
+function Complete-InstallTrace {
+    $wait = "$script:TraceDir\bekleyen.txt"
+    if (-not (Test-Path -LiteralPath $wait)) { throw 'Süren bir kurulum takibi yok' }
+    $lines = [IO.File]::ReadAllLines($wait)
+    $new = Get-SystemMap; $new.ExceptWith([string[]]@($lines | Select-Object -Skip 2))
+    $items = @(foreach ($i in $new) {
+        $type, $target = $i.Split('|', 2)
+        if ($type -eq 'Klasör') { if ($new.Contains("Klasör|$($target.Substring(0, $target.LastIndexOf('\')))") -or -not (Test-SafePath $target)) { continue } }
+        if ($type -eq 'Anahtar') {
+            # Firma anahtarı yerine programın kendi anahtarı tutulur; firmanın başka programı silinmesin
+            if (@($new | Where-Object { $_.StartsWith("$i\", 'OrdinalIgnoreCase') }).Count -or -not (Test-SafeKey $target)) { continue }
+        }
+        [pscustomobject]@{ Type = $type; Target = $target }
+    })
+    $keys = @($items | Where-Object { $_.Type -eq 'Kayıt' } | ForEach-Object { $_.Target })
+    $prog = @(Get-Programs | Where-Object { $keys -contains $_.Key } | Sort-Object { [int](Test-Match $_.Name 'redistributable|runtime|webview2|\.net|update|maintenance') }, @{ Expression = 'SizeKB'; Descending = $true })[0]
+    $name = if ($prog) { $prog.Name } elseif ($lines[0]) { [IO.Path]::GetFileNameWithoutExtension($lines[0]) } else { '' }
+    $id = [guid]::NewGuid().ToString('N')
+    if ($items.Count) {
+        $data = [pscustomobject]@{ Program = $name; Key = "$($prog.Key)"; Date = $lines[1]; Items = $items }
+        [IO.File]::WriteAllText("$script:TraceDir\$id.json", (ConvertTo-Json $data -Depth 4 -Compress))
+    }
+    Remove-Item -LiteralPath $wait -Force -ErrorAction Stop
+    Write-Log "Kurulum takibi bitti: $name, $($items.Count) iz"
+    [pscustomobject]@{ Id = $id; Program = $name; Count = $items.Count; Items = $items }
+}
+
+function Read-InstallTrace {
+    param([string]$Id)
+    if ($Id -notmatch '^[0-9a-f]{32}$') { return }
+    try { $t = ConvertFrom-Json ([IO.File]::ReadAllText("$script:TraceDir\$Id.json")) } catch { return }
+    [pscustomobject]@{ Id = $Id; Program = "$($t.Program)"; Key = "$($t.Key)"; Date = "$($t.Date)"; Items = @($t.Items) }
+}
+
+function Test-TraceItem {
+    # İz hâlâ yerinde mi?
+    param($Item)
+    $t = "$($Item.Target)"
+    switch ($Item.Type) {
+        'Hizmet' { return ($t -notmatch '[\\/"*?]') -and (Test-Path -LiteralPath "HKLM:\SYSTEM\CurrentControlSet\Services\$t") }
+        'Görev' { $n = $t.LastIndexOf('\') + 1; return @(Get-ScheduledTask -TaskPath $t.Substring(0, $n) -TaskName $t.Substring($n) -ErrorAction SilentlyContinue).Count -gt 0 }
+        'Başlangıç' { $k, $n = $t.Split('|', 2); $r = Get-Item -LiteralPath $k -ErrorAction SilentlyContinue; return (Test-RunKey $k) -and $r -and ($r.GetValueNames() -contains $n) }
+    }
+    [bool]($t -and (Test-Path -LiteralPath $t))
+}
+
+function Get-InstallTraces {
+    $wait = "$script:TraceDir\bekleyen.txt"
+    if (Test-Path -LiteralPath $wait) { $l = @([IO.File]::ReadLines($wait) | Select-Object -First 2); [pscustomobject]@{ Id = 'bekleyen'; Program = $(if ($l[0]) { [IO.Path]::GetFileName($l[0]) } else { '' }); Key = ''; Date = $l[1]; Count = 0; Left = 0; Installed = $false } }
+    foreach ($f in @(Get-ChildItem -LiteralPath $script:TraceDir -Filter *.json -ErrorAction SilentlyContinue)) {
+        $t = Read-InstallTrace $f.BaseName
+        if ($t) { [pscustomobject]@{ Id = $t.Id; Program = $t.Program; Key = $t.Key; Date = $t.Date; Count = $t.Items.Count; Left = @($t.Items | Where-Object { Test-TraceItem $_ }).Count; Installed = [bool]($t.Key -and (Test-Path -LiteralPath $t.Key)) } }
+    }
+}
+
+function Remove-InstallTrace {
+    param([string]$Id)
+    if ($Id -ne 'bekleyen' -and $Id -notmatch '^[0-9a-f]{32}$') { throw 'Geçersiz kayıt' }
+    Invoke-Step 'Kurulum kaydını sil' { Remove-Item -LiteralPath "$script:TraceDir\$Id.$(if ($Id -eq 'bekleyen') { 'txt' } else { 'json' })" -Force -ErrorAction Stop }
+}
+
+function Find-TraceLeftovers {
+    param($Program)
+    $all = @(Get-ChildItem -LiteralPath $script:TraceDir -Filter *.json -ErrorAction SilentlyContinue | ForEach-Object { Read-InstallTrace $_.BaseName } | Where-Object { ($Program.Trace -and $_.Id -eq $Program.Trace) -or ($Program.Key -and $_.Key -eq $Program.Key) })
+    if (-not $all.Count) { return }
+    $others = @(Get-Programs | Where-Object { $_.Folder -and $_.Key -ne $Program.Key })
+    foreach ($i in @($all | ForEach-Object { $_.Items })) {
+        # Aynı kurulumun eklediği başka programların kaydına dokunulmaz
+        if ($i.Type -eq 'Kayıt' -or -not (Test-TraceItem $i)) { continue }
+        $on = $false
+        if ($i.Type -eq 'Klasör') {
+            if (-not (Test-SafePath $i.Target)) { continue }
+            $o = @($others | Where-Object { Test-Inside $_.Folder $i.Target })
+            if ($o.Count) { Write-Log "[KORUMA] Klasörü başka program da kullanıyor ($($o[0].Name)): $($i.Target)"; continue }
+            $on = (Test-Inside $i.Target $env:ProgramFiles) -or (Test-Inside $i.Target ${env:ProgramFiles(x86)})
+        }
+        if ($i.Type -eq 'Anahtar' -and -not (Test-SafeKey $i.Target)) { continue }
+        [pscustomobject]@{ Type = $i.Type; Target = $i.Target; Selected = $on; Traced = $true }
+    }
+}
+
+# ---------------------------------------------------------------- Hatırlatma
+
+function Set-Reminder {
+    param([bool]$Enabled, [string]$Exe)
+    $task = @{ TaskPath = '\Riva\'; TaskName = 'Hatirlatma' }
+    if (-not $Enabled) {
+        return (Invoke-Step 'Hatırlatmayı kapat' { if (Get-ScheduledTask @task -ErrorAction SilentlyContinue) { Unregister-ScheduledTask @task -Confirm:$false -ErrorAction Stop } })
+    }
+    Invoke-Step 'Hatırlatmayı aç' {
+        $a = New-ScheduledTaskAction -Execute $Exe -Argument '--hatirlat'
+        $t = New-ScheduledTaskTrigger -Weekly -WeeksInterval 4 -DaysOfWeek Saturday -At '11:00'
+        $s = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 15)
+        $p = New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Highest
+        $null = Register-ScheduledTask @task -Action $a -Trigger $t -Settings $s -Principal $p -Force -ErrorAction Stop
+    }
 }
 
 # ---------------------------------------------------------------- Başlangıç programları

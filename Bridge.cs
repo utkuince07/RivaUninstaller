@@ -11,15 +11,15 @@ using System.Web.Script.Serialization;
 
 namespace Riva
 {
-    interface IShell { void Theme(bool dark); string Browse(); string Hunt(); void Send(object message); void Quit(); }
+    interface IShell { void Theme(bool dark); string Browse(); string Hunt(); void Send(object message); void Quit(); string PickSetup(); void Recycle(string path); void Reload(); }
 
     /// <summary>Arayüzden gelen istekleri karşılar. İstek: {id, cmd, args}. Yanıt: {id, ok, data|error}.</summary>
     sealed class Bridge
     {
         // Arayüz yalnızca bu motor komutlarını çağırabilir
-        static readonly HashSet<string> Reads = new HashSet<string> { "Get-Programs", "Get-Catalog", "Test-CatalogInstalled", "Test-OtherBrowser", "Find-Leftovers", "Test-StillInstalled", "Get-Autoruns", "Find-Junk", "Get-Quarantine" };
-        static readonly HashSet<string> Writes = new HashSet<string> { "New-SafetyPoint", "Invoke-ProgramUninstall", "Remove-Leftovers", "Invoke-CatalogRemoval", "Undo-Blocks", "Set-Autorun", "Clear-Junk", "Restore-Quarantine", "Clear-Quarantine" };
-        static readonly string SettingsFile = Path.Combine(Engine.Dir, "ayarlar.json");
+        static readonly HashSet<string> Reads = new HashSet<string> { "Get-Programs", "Get-Catalog", "Test-CatalogInstalled", "Test-OtherBrowser", "Find-Leftovers", "Test-StillInstalled", "Get-Autoruns", "Find-Junk", "Get-Quarantine", "Get-InstallTraces" };
+        static readonly HashSet<string> Writes = new HashSet<string> { "New-SafetyPoint", "Invoke-ProgramUninstall", "Remove-Leftovers", "Invoke-CatalogRemoval", "Undo-Blocks", "Set-Autorun", "Clear-Junk", "Restore-Quarantine", "Clear-Quarantine", "Start-InstallTrace", "Complete-InstallTrace", "Remove-InstallTrace" };
+        public static readonly string SettingsFile = Path.Combine(Engine.Dir, "ayarlar.json");
         readonly IShell shell;
         int writing;
         volatile bool updating;
@@ -91,6 +91,17 @@ namespace Riva
                     catch { updating = false; throw; }
                     shell.Quit(); return true;
                 case "site": Process.Start(new ProcessStartInfo("explorer.exe", "\"https://rivauninstaller.vercel.app/\"") { UseShellExecute = false }); return true;
+                case "pickSetup": return shell.PickSetup();
+                case "bigFiles":
+                    return await Task.Run(() => BigFiles.Scan(100L << 20, BigFiles.Drives(), n => shell.Send(new Dictionary<string, object> { { "scan", n } })));
+                case "bigShow":
+                    if (!BigFiles.Known(S("path"))) return false;
+                    Process.Start(new ProcessStartInfo("explorer.exe", "/select,\"" + S("path") + "\"") { UseShellExecute = false }); return true;
+                case "bigDelete":
+                    if (!BigFiles.CanDelete(S("path"))) throw new InvalidOperationException("Bu dosya buradan silinemez");
+                    shell.Recycle(S("path")); return !File.Exists(S("path"));
+                case "remind": return args.TryGetValue("on", out var rm) && rm is bool on ? await Reminder.Set(on) : Reminder.On;
+                case "reload": shell.Reload(); return true;
                 case "hunt": return shell.Hunt();
                 case "browse": return shell.Browse();
                 case "exists": return Directory.Exists(S("path"));

@@ -20,6 +20,22 @@ namespace Riva
         [DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr h);
         [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int value, int size);
 
+        // Aynı yapı, 32 bitte boşluksuz dizilir
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct FileOp64 { public IntPtr Owner; public uint Func; public string From, To; public ushort Flags; public int Aborted; public IntPtr Map; public string Title; }
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode, Pack = 1)] struct FileOp32 { public IntPtr Owner; public uint Func; public string From, To; public ushort Flags; public int Aborted; public IntPtr Map; public string Title; }
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode, EntryPoint = "SHFileOperationW")] static extern int Shell64(ref FileOp64 op);
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode, EntryPoint = "SHFileOperationW")] static extern int Shell32(ref FileOp32 op);
+
+        /// <summary>Dosyayı Geri Dönüşüm Kutusu'na taşır. Kutuya sığmıyorsa Windows kalıcı silmeden önce sorar.</summary>
+        public static void Recycle(IntPtr owner, string path)
+        {
+            const ushort flags = 0x40 | 0x10 | 0x4000;   // geri alınabilir, onaysız, kalıcı silinecekse uyar
+            int r;
+            if (IntPtr.Size == 8) { var o = new FileOp64 { Owner = owner, Func = 3, From = path + "\0\0", Flags = flags }; r = Shell64(ref o); }
+            else { var o = new FileOp32 { Owner = owner, Func = 3, From = path + "\0\0", Flags = flags }; r = Shell32(ref o); }
+            if (r != 0) Engine.WriteFile("Geri Dönüşüm Kutusu: kod " + r + ", " + path);
+        }
+
         public static void TitleBar(IntPtr h, bool dark)
         {
             try

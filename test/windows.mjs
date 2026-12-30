@@ -8,7 +8,7 @@ const [exe, setups] = process.argv.slice(2), OUT = 'kanit-windows'; mkdirSync(OU
 const ps = s => execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', "$ErrorActionPreference='Stop';$ProgressPreference='SilentlyContinue';[Console]::OutputEncoding=[Text.Encoding]::UTF8;" + s], { encoding: 'utf8', maxBuffer: 1 << 26 }).trim();
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let fails = 0; const ok = (c, t, more = '') => { console.log((c ? 'TAMAM  ' : 'HATA   ') + t + (c ? '' : '  ' + more)); if (!c) fails++; };
-const until = async (f, ms, t) => { const e = Date.now() + ms; for (;;) { const v = await f().catch(() => 0); if (v) return v; if (Date.now() > e) throw new Error('Beklenen olmadı: ' + t); await wait(400); } };
+const until = async (f, ms, t) => { const e = Date.now() + ms; let last = ''; for (;;) { let v = 0; try { v = await f(); } catch (e) { last = e.message; } if (v) return v; if (Date.now() > e) throw new Error('Beklenen olmadı: ' + t + ' ' + last); await wait(400); } };
 const PF = process.env.ProgramFiles, LA = process.env.LOCALAPPDATA, AD = process.env.APPDATA, UN = 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall';
 const reg = k => ps(`Test-Path -LiteralPath '${k}'`) === 'True';
 
@@ -30,7 +30,7 @@ const LNK = process.env.ProgramData + '\\Microsoft\\Windows\\Start Menu\\Program
 const RUN = () => ps("[string](Get-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run').RivaDeneme"), TASK = () => ps('@(Get-ScheduledTask -TaskName RivaDenemeGorev -EA 0).Count') === '1', SVC = () => reg('HKLM:\\SYSTEM\\CurrentControlSet\\Services\\RivaDenemeHizmet');
 
 console.log('== Riva açılıyor');
-const app = spawn(exe, [], { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9222' }, stdio: 'ignore' });
+const app = spawn(exe, [], { stdio: 'ignore' });
 let page;
 try {
   const br = await until(() => chromium.connectOverCDP('http://127.0.0.1:9222'), 90000, 'arayüz bağlantısı');

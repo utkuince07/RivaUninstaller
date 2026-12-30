@@ -37,7 +37,7 @@ namespace Riva
             Load += async (s, e) => { try { await Init(); } catch (Exception ex) { Program.Fail(ex); Close(); } };
             FormClosing += (s, e) =>
             {
-                if (bridge.Working && MessageBox.Show(this, "İşlem sürüyor. Yarıda kesmek sorun çıkarabilir. Yine de kapatılsın mı?", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) e.Cancel = true;
+                if (bridge.Working && MessageBox.Show(this, Program.T("İşlem sürüyor. Yarıda kesmek sorun çıkarabilir. Yine de kapatılsın mı?", "Riva is still working. Stopping halfway can cause problems. Close anyway?"), Text, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) e.Cancel = true;
             };
         }
 
@@ -54,19 +54,22 @@ namespace Riva
             CoreWebView2Environment.SetLoaderDllFolderPath(dir);
             try
             {
-                var env = await CoreWebView2Environment.CreateAsync(null, BrowserData());
+                CoreWebView2EnvironmentOptions opt = null;
+#if ARAYUZ_TESTI
+                opt = new CoreWebView2EnvironmentOptions("--remote-debugging-port=9222");   // yalnızca derleme makinesindeki deneme; yayımlanan exe'de yoktur
+#endif
+                var env = await CoreWebView2Environment.CreateAsync(null, BrowserData(), opt);
                 await web.EnsureCoreWebView2Async(env);
             }
             catch (WebView2RuntimeNotFoundException)
             {
-                MessageBox.Show(this, "Bu program Microsoft WebView2 bileşenini kullanır ama bilgisayarında bulunamadı.\n\nMicrosoft'un sitesinden \"WebView2 Runtime\" kurup programı yeniden aç.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, Program.T("Bu program Microsoft WebView2 bileşenini kullanır ama bilgisayarında bulunamadı.\n\nMicrosoft'un sitesinden \"WebView2 Runtime\" kurup programı yeniden aç.", "This program uses Microsoft WebView2, which was not found on your computer.\n\nInstall \"WebView2 Runtime\" from Microsoft's website and open the program again."), Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 Close(); return;
             }
             var c = web.CoreWebView2; var set = c.Settings;
             set.AreDevToolsEnabled = set.AreDefaultContextMenusEnabled = set.AreBrowserAcceleratorKeysEnabled = false;
             set.IsStatusBarEnabled = set.IsZoomControlEnabled = set.AreHostObjectsAllowed = set.IsPasswordAutosaveEnabled = set.IsGeneralAutofillEnabled = false;
-            bool loaded = false;
-            c.NavigationStarting += (s, e) => { if (loaded) e.Cancel = true; loaded = true; };   // yalnızca gömülü sayfa
+                        c.NavigationStarting += (s, e) => { if (loaded) e.Cancel = true; loaded = true; };   // yalnızca gömülü sayfa
             c.NewWindowRequested += (s, e) => e.Handled = true;
             c.ProcessFailed += (s, e) => Engine.WriteFile("WebView2 hatası: " + e.ProcessFailedKind);
             c.WebMessageReceived += async (s, e) =>
@@ -74,12 +77,21 @@ namespace Riva
                 var answer = await bridge.Handle(e.WebMessageAsJson);
                 if (!IsDisposed && web.CoreWebView2 != null) { FlushLog(); web.CoreWebView2.PostWebMessageAsJson(answer); }
             };
-            c.NavigateToString(Encoding.UTF8.GetString(Program.Resource("ui.html")));
+            ShowPage();
             timer.Start();
 #if GUNCELLEME_TESTI
             // Derleme makinesindeki uçtan uca deneme: eski sürüm gibi açılır, GitHub'daki son sürüme kendini günceller
             foreach (var cmd in new[] { "updates", "update" }) Engine.WriteFile(cmd + ": " + await bridge.Handle("{\"id\":0,\"cmd\":\"" + cmd + "\"}"));
 #endif
+        }
+
+        bool loaded;
+        /// <summary>Arayüzü seçili dilde açar; dil değişince yeniden çağrılır.</summary>
+        void ShowPage()
+        {
+            loaded = false;
+            var html = Encoding.UTF8.GetString(Program.Resource("ui.html"));
+            web.CoreWebView2.NavigateToString(Program.English ? html.Replace("<html lang=\"tr\"", "<html lang=\"en\"") : html);
         }
 
         /// <summary>
@@ -116,7 +128,7 @@ namespace Riva
             public void Theme(bool dark) { Native.TitleBar(f.Handle, dark); }
             public string Browse()
             {
-                using (var d = new FolderBrowserDialog { Description = "Programın klasörünü seç", ShowNewFolderButton = false })
+                using (var d = new FolderBrowserDialog { Description = Program.T("Programın klasörünü seç", "Choose the program folder"), ShowNewFolderButton = false })
                     return d.ShowDialog(f) == DialogResult.OK ? d.SelectedPath : "";
             }
             public void Send(object message)
@@ -124,6 +136,13 @@ namespace Riva
                 try { f.BeginInvoke((Action)(() => { if (!f.IsDisposed && f.web.CoreWebView2 != null) f.web.CoreWebView2.PostWebMessageAsJson(Bridge.Json(message)); })); }
                 catch (InvalidOperationException) { /* pencere kapandı */ }
             }
+            public string PickSetup()
+            {
+                using (var d = new OpenFileDialog { Title = Program.T("Kurulum dosyasını seç", "Choose the setup file"), Filter = Program.T("Kurulum dosyaları", "Setup files") + "|*.exe;*.msi" })
+                    return d.ShowDialog(f) == DialogResult.OK ? d.FileName : "";
+            }
+            public void Recycle(string path) { Native.Recycle(f.Handle, path); }
+            public void Reload() { f.BeginInvoke((Action)f.ShowPage); }
             public void Quit() { f.BeginInvoke((Action)f.Close); }
             public string Hunt() { return Native.ExeUnderCursor(f.Handle); }
         }

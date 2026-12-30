@@ -16,7 +16,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="Program.cs;MainForm.cs;Bridge.cs;Engine.cs;Native.cs;Updater.cs"/>
+    <Compile Include="Program.cs;MainForm.cs;Bridge.cs;Engine.cs;Native.cs;Updater.cs;Dosyalar.cs;Hatirlatma.cs"/>
     <EmbeddedResource Include="Motor.psm1;ui/ui.html;riva.ico" LogicalName="%(Filename)%(Extension)"/>
     <Reference Include="System.Windows.Forms;System.Drawing;System.Web.Extensions"/>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all"/>

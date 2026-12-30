@@ -84,7 +84,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Derle
-        run: dotnet build RivaUninstaller.csproj -c Release -o out
+        run: dotnet build RivaUninstaller.csproj -c Release -o out -p:DefineConstants=ARAYUZ_TESTI
       - name: Denenecek programlar
         shell: bash
         env:

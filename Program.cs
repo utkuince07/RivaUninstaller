@@ -23,6 +23,22 @@ namespace Riva
         /// <summary>Güncellemeden sonraki ilk açılışta önceki sürüm, yoksa boş.</summary>
         public static string UpdatedFrom = "";
 
+        /// <summary>Ayarda seçilmişse o dil; ilk açılışta Windows'un dili. Önceki sürümden gelenler Türkçe devam eder.</summary>
+        public static bool English
+        {
+            get
+            {
+                try
+                {
+                    var text = File.Exists(Bridge.SettingsFile) ? File.ReadAllText(Bridge.SettingsFile) : "";
+                    if (text != "") return text.Contains("\"lang\":\"en\"");
+                }
+                catch (IOException) { }
+                return System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "tr";
+            }
+        }
+        public static string T(string tr, string en) { return English ? en : tr; }
+
         [STAThread]
         static void Main(string[] args)
         {
@@ -31,7 +47,8 @@ namespace Riva
                 UpdatedFrom = old.ToString();
                 try { using (var p = System.Diagnostics.Process.GetProcessById(pid)) p.WaitForExit(15000); } catch { /* zaten kapanmış */ }
             }
-            System.Threading.Tasks.Task.Run(() => Updater.Clean(Exe));
+            bool remind = args.Length == 1 && args[0] == "--hatirlat";
+            if (!remind) System.Threading.Tasks.Task.Run(() => { Updater.Clean(Exe); Reminder.Refresh(); });
             AppDomain.CurrentDomain.AssemblyResolve += (s, e) =>
             {
                 var dll = new AssemblyName(e.Name).Name;
@@ -42,8 +59,8 @@ namespace Riva
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.ThreadException += (s, e) => Fail(e.Exception);
-            try { SecureDataFolder(); Start(); }
-            catch (Exception ex) { Fail(ex); }
+            try { SecureDataFolder(); if (remind) Reminder.Run(); else Start(); }
+            catch (Exception ex) { if (remind) Engine.WriteFile(ex.ToString()); else Fail(ex); }
             // Gömülü PowerShell'in iş parçacığı, pencere kapandıktan sonra da işlemi açık tutuyordu
             Environment.Exit(0);
         }
@@ -70,7 +87,7 @@ namespace Riva
         public static void Fail(Exception ex)
         {
             Engine.WriteFile(ex.ToString());
-            MessageBox.Show(ex.Message + "\n\nAyrıntı: " + Engine.Dir, "Riva Uninstaller", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(ex.Message + T("\n\nAyrıntı: ", "\n\nDetails: ") + Engine.Dir, "Riva Uninstaller", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 }
