@@ -92,4 +92,4 @@ main{overflow-x:clip}
 @media(max-width:350px){.home{zoom:.85}.rel summary i{font-size:13px}.rel time{font-size:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,::before,::after{animation:none!important;transition:none!important}.y svg path{stroke-dashoffset:0!important}.upcard .x1{display:none!important}}
 .lg{color:#ffffffb8;text-decoration:none;font-weight:600;font-size:15px;padding:12px 4px;border-radius:9px}.lg:hover{color:#fff}.lg.hi{color:var(--deep);background:var(--pale);padding:8px 14px}
-@media(max-width:1000px){.lg{margin-left:auto}.bar .lg+.sm{margin-left:0}}@media(max-width:380px){.lg{font-size:14px}}
+@media(max-width:1000px){.lg{margin-left:auto}.bar .lg+.sm{margin-left:0}}@media(max-width:370px){.lg{font-size:14px;white-space:nowrap}.lg.hi{padding:8px 10px}.bar .sm{font-size:0;gap:0;padding:0 13px}}

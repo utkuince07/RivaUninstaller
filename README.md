@@ -1,5 +1,7 @@
 # Riva Uninstaller
 
+**English:** Free uninstaller for Windows and Android. It removes the program, finds what it left behind and quarantines it, so you can restore if something breaks. The apps and the [website](https://rivauninstaller.vercel.app/en) are available in English and Turkish. [Download](https://github.com/utkuince07/rivauninstaller/releases)
+
 Windows ve Android için program kaldırıcı. Programı kaldırır, geride kalanları bulur ve silmek yerine karantinaya alır; bir şey bozulursa geri yüklersin.
 
 ![Genel bakış](docs/genel-bakis.png)
@@ -13,6 +15,10 @@ Windows ve Android için program kaldırıcı. Programı kaldırır, geride kala
 - **Karantina:** Kalıntıları geri alınabilir şekilde saklar.
 - **Microsoft uygulamaları:** Edge, Copilot, OneDrive, Xbox gibi uygulamaları kaldırır ve geri gelmelerini engellemeye çalışır.
 - **Zorla kaldırma:** Kaldırıcısı bozuk veya listede olmayan programlar için.
+- **Kurulum takibi:** Kurulumdan önceki ve sonraki hali karşılaştırır, eklenen klasör, kayıt, hizmet ve kısayolları not eder. Kaldırırken bunlar da aranır.
+- **Büyük dosyalar:** 100 MB'tan büyük dosyaları sıralar. Kişisel dosyalar Geri Dönüşüm Kutusu'na gönderilebilir, program ve sistem dosyaları kilitlidir.
+- **Hatırlatma:** İstersen dört haftada bir, 3 aydır açılmayan programları Windows bildirimiyle haber verir. Kapalı gelir.
+- **Dil:** Türkçe ve İngilizce.
 - **Başlangıç ve temizlik:** Açılışta çalışanları kapatır, geçici dosyaları siler.
 - **Güncelleme:** Yeni sürüm çıkınca haber verir; tek düğmeyle indirir, SHA-256 ile doğrular ve yeniden açılır. Sen istemeden hiçbir şey inmez.
 - **Deneme modu:** Ne yapılacağını gösterir, hiçbir şey silmez.
@@ -59,14 +65,17 @@ python3 ui/build.py node_modules
 | `Bridge.cs` | Arayüz ile motor arasındaki izinli komut listesi |
 | `MainForm.cs` | WebView2 penceresi |
 | `Updater.cs` | Uygulama içi güncelleme |
+| `Dosyalar.cs`, `Hatirlatma.cs` | Büyük dosya bulucu ve kullanılmayan program hatırlatması |
+| `test/windows.mjs` | Gerçek Windows'ta uçtan uca deneme: programları kurar, Riva'nın arayüzünden kaldırır, karantinayı ve geri yüklemeyi sınar. **Program siler, yalnızca derleme makinesinde çalışır** |
+| `ui/en.json`, `android/ui/en.json`, `web/en.json` | İngilizce metinler. Karşılığı olmayan metin derlemeyi durdurur |
 | `ui/` | Arayüz |
 | `android/` | Android uygulaması; `ui/` telefon arayüzü, `test/` denemeler |
 | `web/` | Tanıtım sayfasının kaynağı. Animasyonlar React ile `web/react/` içinde; site için `cd web && npm ci && npm run build` |
-| `site/` | Yayımlanan site (Vercel); `index.html`, `deneme.html`, `telefon.html`, `404.html` ve `sahne.js` üretilir |
+| `site/` | Yayımlanan site (Vercel); `index.html`, `en.html`, `deneme.html`, `telefon.html`, `404.html` ve `sahne.js` üretilir |
 
 ## Yeni sürüm çıkarma
 
-1. `RivaUninstaller.csproj` içindeki sürümü artır, `site/surumler.json` başına notlarını ekle, `ui/build.py` çalıştır.
+1. `RivaUninstaller.csproj` içindeki sürümü artır, `site/surumler.json` başına notlarını ekle (`notlar` Türkçe, `notes` İngilizce), `ui/build.py` çalıştır.
 2. GitHub'da aynı numarayla (`v2.1.0` gibi) bir sürüm yayımla. Ön sürümler kullanıcılara bildirilmez.
 
-`v` ile başlayan bir etiket gönderilince exe Windows'ta, APK Android 11, 14 ve 17 emülatörlerinde denenir, sonra ikisi birlikte yayımlanır.
+`v` ile başlayan bir etiket gönderilince exe Windows'ta gerçek programlarla, APK Android 11, 14 ve 17 emülatörlerinde denenir, sonra ikisi birlikte yayımlanır.
