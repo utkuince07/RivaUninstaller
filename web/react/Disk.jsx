@@ -56,7 +56,7 @@ export default function Disk() {
   useEffect(() => { if (still) return; const t = setTimeout(() => auto.current(), 2800); return () => clearTimeout(t); }, [still]);
   return <div ref={root} className="diskin">
     <div className="tiles" ref={area}><AnimatePresence>{pos && left.map(a => {
-      const p = pos.get(a.i), w = Math.max(0, p.w - 6), h = Math.max(0, p.h - 6), tiny = w < 86 || h < 52;
+      const p = pos.get(a.i), w = Math.max(0, p.w - 6), h = Math.max(0, p.h - 6), tiny = w < 86 || h < 68;
       return <m.button key={a.i} className={'tile' + (tiny ? ' tiny' : '')} aria-label={`${a.n}, ${a.g} GB. Kaldır`} onClick={() => { touched.current = true; remove(a); }}
         style={{ background: BG[a.s], color: FG[a.s], fontSize: w > 230 && h > 150 ? 22 : 16 }}
         initial={{ x: p.x, y: p.y - 90, width: w, height: h, opacity: 0, rotate: a.i % 2 ? 3 : -3 }} animate={{ x: p.x, y: p.y, width: w, height: h, opacity: 1, rotate: 0 }}
