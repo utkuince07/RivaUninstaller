@@ -62,7 +62,9 @@ namespace Riva
                     {
                         ps.Runspace = runspace;
                         ps.AddCommand("Initialize-Core").AddParameter("Simulate", test).AddParameter("LogQueue", Log).AddParameter("LogFile", LogFile);
-                        ps.AddStatement().AddCommand(command);
+                        ps.Invoke();
+                        // Ayrı çağrı: AddStatement ile zincirlenirse motorun "throw" hatası buraya ulaşmaz
+                        ps.Commands.Clear(); ps.AddCommand(command);
                         if (args != null) ps.AddParameters(args);
                         var result = ps.Invoke().Where(x => x != null).ToList();
                         foreach (var e in ps.Streams.Error) WriteFile("  (ayrıntı) " + e);
