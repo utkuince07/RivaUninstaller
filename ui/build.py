@@ -22,21 +22,34 @@ out = pack(here); (here / 'ui.html').write_text(out, encoding='utf-8')
 android = here.parent / 'android'; (android / 'assets').mkdir(exist_ok=True)
 (android / 'assets/app.html').write_text(pack(android / 'ui'), encoding='utf-8')
 # sitedeki canlı deneme: aynı arayüz + örnek veri
-import html
+import hashlib, html
 root = here.parent; site = root / 'site'; web = root / 'web'
 rels = json.loads((site / 'surumler.json').read_text(encoding='utf-8'))
 ver = re.search(r'<Version>([\d.]+)<', (root / 'RivaUninstaller.csproj').read_text(encoding='utf-8'))[1]
 assert rels[0]['surum'] == ver, f'site/surumler.json içinde {ver} için not yok'
 demo = out.replace('<script>const ICONS=', '<script>const SURUM=' + json.dumps(rels, ensure_ascii=False) + ';\n' + (site / 'ornek-veri.js').read_text(encoding='utf-8') + '</script>\n<script>const ICONS=', 1)
 (site / 'deneme.html').write_text(demo, encoding='utf-8')
+phone = pack(android / 'ui').replace('<script>const ICONS=', '<script>window.demo=' + json.dumps(ver) + ';window.isDark=false;\n' + (android / 'test/ornek.js').read_text(encoding='utf-8') + '</script>\n<script>const ICONS=', 1)
+phone = phone.replace('<title>Riva</title>', '<title>Riva telefonda: canlı deneme</title><meta name="robots" content="noindex"><link rel="icon" href="/riva.png">').replace('<body>', '<body><a class="demo" href="/#android">Örnek verilerle deneme. Siteye dön</a><style>.demo{background:#8BE8D6;color:#053B34;text-align:center;padding:12px;font-weight:640;font-size:15px}.ic .demo,.icerde .demo{display:none}</style><script>if(top!==self)document.documentElement.classList.add("icerde")</script>', 1)
+phone = phone.replace('</body>', '<script>' + (root / 'web/telefon.js').read_text(encoding='utf-8') + '</script></body>', 1)
+(site / 'telefon.html').write_text(phone, encoding='utf-8')
 # tanıtım sayfası: web/ > site/index.html
 def icon(m):
     kids = ''.join('<%s %s/>' % (e.tag.split('}')[1], ' '.join(f'{k}="{v}"' for k, v in e.attrib.items())) for e in ET.fromstring(re.sub(r'<!--.*?-->', '', (nm / f'lucide-static/icons/{m[1]}.svg').read_text())))
     return f'<svg class="i i-{m[1]}" viewBox="0 0 24 24" aria-hidden="true">{kids}</svg>'
 W = lambda n: (web / n).read_text(encoding='utf-8')
-news = ''.join('<article class="rel"><div><h3>%s</h3><time datetime="%s">%s</time></div><ul>%s</ul></article>' % (r['surum'], r['tarih'], '.'.join(reversed(r['tarih'].split('-'))), ''.join(f'<li>{html.escape(n)}</li>' for n in r['notlar'])) for r in rels[:4])
+def rel(k, r):
+    notes = [n for n in r['notlar'] if not n.startswith('Windows sürümünde değişiklik yok')]
+    phone = [n for n in notes if n.startswith('Android')]; tags = (['Android'] if phone else []) + (['Windows'] if len(phone) < len(notes) else [])
+    items = ''.join('<li>%s</li>' % html.escape(re.sub(r'^Android: (.)', lambda m: {'i': 'İ'}.get(m[1], m[1].upper()), n)) for n in notes)
+    return '<details class="rel"%s><summary><b>%s</b><time datetime="%s">%s</time>%s{{ic:plus}}</summary><ul>%s</ul></details>' % (' open' if k == 0 else '', r['surum'], r['tarih'], '.'.join(reversed(r['tarih'].split('-'))), ''.join(f'<i>{t}</i>' for t in tags), items)
+news = ''.join(rel(k, r) for k, r in enumerate(rels[:5]))
 repo = 'https://github.com/utkuince07/RivaUninstaller'
 page = W('index.html').replace('/*STYLE*/', W('site.css')).replace('/*SURUMLER*/', news).replace('/*APP*/', W('site.js'))
-page = page.replace('{{INDIR}}', repo + '/releases/latest/download/RivaUninstaller.exe').replace('{{DEPO}}', repo).replace('{{SURUM}}', ver)
+page = page.replace('{{INDIR}}', repo + '/releases/latest/download/RivaUninstaller.exe').replace('{{APK}}', repo + '/releases/latest/download/RivaUninstaller.apk').replace('{{DEPO}}', repo).replace('{{SURUM}}', ver).replace('{{SAHNE}}', hashlib.sha256((site / 'sahne.js').read_bytes()).hexdigest()[:10])
 page = re.sub(r'\{\{ic:([a-z0-9-]+)\}\}', icon, page); assert '{{' not in page
+gun = rels[0]['tarih']
+(site / 'sitemap.xml').write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://rivauninstaller.vercel.app/</loc><lastmod>{gun}</lastmod></url></urlset>\n', encoding='utf-8')
+(site / 'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: https://rivauninstaller.vercel.app/sitemap.xml\n', encoding='utf-8')
+nf = W('404.html').replace('/*STYLE*/', W('site.css')); (site / '404.html').write_text(re.sub(r'\{\{ic:([a-z0-9-]+)\}\}', icon, nf), encoding='utf-8')
 (site / 'index.html').write_text(page, encoding='utf-8'); print(len(out) // 1024, 'KB', 'sürüm', ver)

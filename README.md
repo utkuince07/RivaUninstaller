@@ -61,8 +61,8 @@ python3 ui/build.py node_modules
 | `Updater.cs` | Uygulama içi güncelleme |
 | `ui/` | Arayüz |
 | `android/` | Android uygulaması; `ui/` telefon arayüzü, `test/` denemeler |
-| `web/` | Tanıtım sayfasının kaynağı |
-| `site/` | Yayımlanan site (Vercel); `index.html` ve `deneme.html` üretilir |
+| `web/` | Tanıtım sayfasının kaynağı. Animasyonlar React ile `web/react/` içinde; site için `cd web && npm ci && npm run build` |
+| `site/` | Yayımlanan site (Vercel); `index.html`, `deneme.html`, `telefon.html`, `404.html` ve `sahne.js` üretilir |
 
 ## Yeni sürüm çıkarma
 

@@ -1,48 +1,40 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Riva Uninstaller: Windows ve Android için kaldırıcı</title>
-<meta name="description" content="Programı kaldırır, geride kalanları bulur ve karantinaya alır. Windows ve Android için.">
+<meta name="description" content="Windows ve Android için ücretsiz kaldırıcı. Programı kaldırır, geride kalanları bulup karantinaya alır. Telefonla gelen uygulamaları root olmadan kaldırır.">
 <link rel="canonical" href="https://rivauninstaller.vercel.app/">
 <meta property="og:title" content="Riva Uninstaller"><meta property="og:description" content="Programı kaldırır, geride kalanları bulur ve karantinaya alır."><meta property="og:type" content="website"><meta property="og:url" content="https://rivauninstaller.vercel.app/"><meta property="og:image" content="https://rivauninstaller.vercel.app/paylas.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#053B34"><link rel="icon" href="/riva.png">
-<link rel="preload" href="/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/sahne.js?{{SAHNE}}" as="script">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Riva Uninstaller","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10, Windows 11, Android 8 ve üstü","softwareVersion":"{{SURUM}}","inLanguage":"tr","url":"https://rivauninstaller.vercel.app/","image":"https://rivauninstaller.vercel.app/paylas.png","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"}}</script>
 <style>/*STYLE*/</style></head><body>
 <a class="skip" href="#ana">İçeriğe geç</a>
 <header id="ust"><div class="w bar">
  <a class="logo" href="#ana" aria-label="Riva Uninstaller, başa dön"><img src="/riva.png" alt="" width="34" height="34">Riva</a>
  <nav id="menu" aria-label="Sayfa bölümleri"><a href="#nasil">Nasıl çalışır?</a><a href="#dene">Canlı dene</a><a href="#guvenlik">Güvenlik</a><a href="#android">Android</a><a href="#yenilikler">Yenilikler</a><a href="#sorular">Sorular</a></nav>
- <a class="b sm" href="{{INDIR}}">{{ic:download}}İndir</a>
+ <a class="b sm" href="#indir">{{ic:download}}İndir</a>
  <button class="mb" id="mb" aria-expanded="false" aria-controls="menu" aria-label="Menü">{{ic:menu}}</button>
-</div></header>
+</div><i id="pr" aria-hidden="true"></i></header>
 <main id="ana">
 
 <section class="hero">
  <div class="txt">
   <h1>Kaldırdığın program gerçekten gitsin</h1>
-  <p>Riva programı kaldırır, geride bıraktığı klasörleri ve kayıtları bulur, sen onaylayınca karantinaya alır. Bir şey bozulursa geri yüklersin.</p>
-  <div class="acts"><a class="b pri" href="{{INDIR}}">{{ic:download}}Windows için indir</a><a class="b out" href="#dene">{{ic:mouse-pointer-click}}Tarayıcıda dene</a></div>
-  <p class="s">Ücretsiz beta. Windows 10 ve 11, 1,4 MB tek exe, kurulum yok. <a href="#android">Android sürümü de var.</a></p>
+  <p>Riva programı kaldırır, geride bıraktıklarını bulur, sen onaylayınca karantinaya alır. Bir şey bozulursa geri yüklersin.</p>
+  <div class="acts" id="get"><a class="b pri" data-os="win" href="{{INDIR}}">{{ic:monitor-down}}Windows için indir</a><a class="b out" data-os="android" href="{{APK}}">{{ic:smartphone}}Android için indir</a></div>
+  <p class="s">Ücretsiz beta. Kayıt, reklam ve kurulum sihirbazı yok. <a href="#dene">Önce tarayıcıda dene</a></p>
  </div>
- <div class="disk" id="disk" role="group" aria-label="Örnek disk haritası. Bir programa basınca kaldırılır.">
-  <div class="tiles" id="tiles"></div>
-  <div class="free" id="free"><div><b id="freed">0 GB</b><span>açıldı</span></div>
-   <div class="tray" id="tray">{{ic:archive-restore}}<span id="trayt">Karantina boş</span></div>
-   <button id="undo" hidden>{{ic:undo-2}}Geri al</button></div>
-  <p class="hint" id="hint">Bir programa bas, kaldırılışını izle. Parlak kutular uzun süredir açılmamış. Örnek veri.</p>
- </div>
+ <div class="disk" id="disk" role="group" aria-label="Örnek disk haritası. Bir programa basınca kaldırılır."></div>
 </section>
 
 <section id="nasil" class="band"><div class="w">
- <div class="sh"><h2>Üç adımda kaldırır</h2><p>Her adımda ne olacağını önce görürsün. Son sözü sen söylersin.</p></div>
- <ol class="stack">
-  <li class="st s1"><div><h3>Programın kendi kaldırıcısı çalışır</h3><p>İstersen önce Windows geri yükleme noktası oluşturulur. Oluşturulamazsa Riva durur ve hiçbir şey silmez.</p></div>
-   <div class="scene" aria-hidden="true"><div class="win"><div class="row1"><i class="app">{{ic:clapperboard}}</i><div><b>Video düzenleyici</b><small>14 GB</small></div></div>
-    <div class="pg"><i></i></div><ul class="ck"><li data-a>{{ic:circle-check}}Geri yükleme noktası hazır</li><li data-a>{{ic:circle-check}}Kaldırıcı çalıştı</li><li data-a>{{ic:circle-check}}Program listeden çıktı</li></ul></div></div></li>
-  <li class="st s2"><div><h3>Geride kalanlar aranır</h3><p>Klasörler, kayıt anahtarları, hizmetler, görevler ve kısayollar listelenir. Kişisel veri içerebilecekler işaretsiz gelir.</p></div>
-   <div class="scene" aria-hidden="true"><div class="win scan"><ul class="lo"><li data-a><i class="on">{{ic:check}}</i>{{ic:folder}}Program Files\Video</li><li data-a><i class="on">{{ic:check}}</i>{{ic:key-round}}HKLM\Software\Video</li><li data-a><i class="on">{{ic:check}}</i>{{ic:link}}Video.lnk</li><li data-a><i class="on">{{ic:check}}</i>{{ic:cog}}Güncelleme hizmeti</li><li data-a class="off"><i></i>{{ic:folder-heart}}AppData\Projelerim</li></ul></div></div></li>
-  <li class="st s3"><div><h3>Seçtiklerin karantinaya girer</h3><p>Kalıntılar silinmek yerine saklanır. Tek tıkla geri yükler ya da kalıcı silip yer açarsın.</p></div>
-   <div class="scene" aria-hidden="true"><div class="box"><span class="chip" data-a>{{ic:folder}}Klasör</span><span class="chip" data-a>{{ic:key-round}}Kayıt</span><span class="chip" data-a>{{ic:link}}Kısayol</span><div class="crate">{{ic:archive-restore}}<b>Karantina</b><small>4 öğe, geri yüklenebilir</small></div></div></div></li>
- </ol>
+ <div class="sh"><h2>Programın kökleri de çıkar</h2><p>Bir programı kaldırmak çoğu zaman yalnızca görünen kısmını siler. Aşağı kaydır, Riva'nın geri kalanla ne yaptığını gör.</p></div>
+ <div class="story"><div class="stage" id="kok" aria-hidden="true"></div>
+ <ol id="adim">
+  <li class="now"><h3>Programın kendi kaldırıcısı çalışır</h3><p>İstersen önce Windows geri yükleme noktası oluşturulur. Oluşturulamazsa Riva durur ve hiçbir şey silmez.</p></li>
+  <li><h3>Geride kalanlar aranır</h3><p>Klasörler, kayıt anahtarları, hizmetler, görevler ve kısayollar listelenir. Kişisel veri içerebilecekler işaretsiz gelir.</p></li>
+  <li><h3>Seçtiklerin karantinaya girer</h3><p>Kalıntılar silinmek yerine saklanır. Tek tıkla geri yükler ya da kalıcı silip yer açarsın.</p></li>
+ </ol></div>
 </div></section>
 
 <section id="dene" class="band demo"><div class="w">
@@ -68,10 +60,24 @@
 </div></section>
 
 <section id="android" class="band droid"><div class="w two">
- <div><h2>Telefonun için de var</h2><p>Hangi uygulama ne kadar yer kaplıyor, en son ne zaman açtın, hepsi tek ekranda. İşaretle, sırayla kaldır, geride kalan klasörleri karantinaya al.</p>
-  <ul><li>Root istemez. Her kaldırmayı Android sana ayrıca sorar.</li><li>Telefonla gelen uygulamalar için ücretsiz Shizuku gerekir. Onunla bilgisayarsız kaldırır, istersen geri getirirsin.</li><li>Uygulama listen telefonundan çıkmaz.</li></ul>
-  <div class="acts"><a class="b ink" id="apk" href="{{DEPO}}/releases">{{ic:download}}Android için indir</a></div><p class="s" id="apks">Android 8 ve üstü, APK dosyası. Play Store'da yok; tarayıcına kurulum izni vermen gerekir.</p></div>
- <div class="phones"><img src="/ekran/android-ozet.webp" alt="Riva Android özet ekranı: uygulamaların disk haritası" width="390" height="800" loading="lazy"><img src="/ekran/android-kaldir.webp" alt="Üç uygulama seçilmiş kaldırma listesi" width="390" height="800" loading="lazy"></div>
+ <div><h2>Telefonla gelenler de gider</h2><p>Kaldır düğmesi olmayan uygulamalar da kalkar. Root gerekmez, bilgisayar gerekmez, istersen geri getirirsin.</p>
+  <div class="goes" role="group" aria-label="Telefon denemesinde aç"><button aria-pressed="true" data-g="home">{{ic:layout-dashboard}}<span><b>Yer kaplayanları gör</b><small>Boyut ve son açılma tarihi tek haritada</small></span></button><button aria-pressed="false" data-g="bulk">{{ic:list-checks}}<span><b>Birkaçını seçip kaldır</b><small>Android her biri için onayını ister</small></span></button><button aria-pressed="false" data-g="sys">{{ic:package-x}}<span><b>Telefonla geleni kaldır</b><small>Ücretsiz Shizuku yetki verir, işi Riva yapar</small></span></button><button aria-pressed="false" data-g="left">{{ic:archive-restore}}<span><b>Kalan klasörleri topla</b><small>Silmeden önce karantinada bekler</small></span></button></div>
+  <a class="b ink small-only" href="/telefon">{{ic:hand}}Telefonunda canlı dene</a></div>
+ <div class="phone"><img id="pshot" src="/ekran/android-ozet.webp" alt="Riva Android özet ekranı: uygulamaların disk haritası" width="390" height="800" loading="lazy"><iframe id="papp" data-src="/telefon" title="Riva Android canlı deneme"></iframe><p class="big-only">Dokunabilirsin. Örnek verilerle çalışır.</p></div>
+</div>
+<div class="w shz"><h3>Telefonla geleni ilk kez kaldırırken</h3><ol><li><div id="k1" class="pich" aria-hidden="true"></div><b>Shizuku'yu kur</b><p>Play Store'da ücretsiz. Android 11 ve üstünde kablosuz hata ayıklama ile telefonun içinden başlar.</p></li><li><div id="k2" class="pich" aria-hidden="true"></div><b>Riva'ya izin ver</b><p>Eşleştirmeyi bir kez yaparsın. Riva hangi adımda olduğunu anlar ve sıradakini gösterir.</p></li><li><div id="k3" class="pich" aria-hidden="true"></div><b>Tamamen kaldır'a bas</b><p>Uygulama ve verileri silinir. Uygulama geri gelebilir, verileri gelmez. Sistem için gerekli olanlarda bu düğme çıkmaz.</p></li></ol></div>
+</section>
+
+<section class="band cmp"><div class="w"><div class="sh"><h2>Hangi cihazda ne yapar?</h2><p>İki sürüm aynı işi yapmaz, çünkü Windows ve Android farklı şeylere izin verir.</p></div>
+ <table><thead><tr><th scope="col">Özellik</th><th scope="col">{{ic:monitor}}Windows</th><th scope="col">{{ic:smartphone}}Android</th></tr></thead><tbody>
+ <tr><th scope="row">Kalıntı arama</th><td>Klasör, kayıt, hizmet, görev, kısayol</td><td>Ortak depolamadaki klasörler</td></tr>
+ <tr><th scope="row">Cihazla gelenler</th><td>Edge, Copilot, OneDrive, Xbox ve diğerleri</td><td>Shizuku ile, root'suz</td></tr>
+ <tr><th scope="row">Önbellek ve geçici dosya</th><td>Geçici dosyalar, çökme kayıtları</td><td>Uygulama önbelleği, Android 11 ve üstü</td></tr>
+ <tr><th scope="row">Disk haritası</th><td class="y">{{ic:check}}Var</td><td class="y">{{ic:check}}Var</td></tr>
+ <tr><th scope="row">Karantina ve geri yükleme</th><td class="y">{{ic:check}}Var</td><td class="y">{{ic:check}}Var</td></tr>
+ <tr><th scope="row">Uygulama içi güncelleme</th><td class="y">{{ic:check}}Var</td><td class="y">{{ic:check}}Var</td></tr>
+ <tr><th scope="row">Zorla kaldırma</th><td class="y">{{ic:check}}Var</td><td class="n">{{ic:minus}}Yok</td></tr>
+ <tr><th scope="row">Başlangıç programları</th><td class="y">{{ic:check}}Var</td><td class="n">{{ic:minus}}Yok</td></tr></tbody></table>
 </div></section>
 
 <section id="yenilikler" class="band"><div class="w two news">
@@ -85,13 +91,24 @@
  <details name="s"><summary>Windows neden uyarı gösteriyor?{{ic:plus}}</summary><p>Riva henüz dijital olarak imzalı değil, SmartScreen bu yüzden uyarabilir. Kaynak kodunu GitHub'da inceleyebilir, exe'yi kendin de derleyebilirsin.</p></details>
  <details name="s"><summary>Her şeyi geri alabilir miyim?{{ic:plus}}</summary><p>Hayır. Karantina yalnızca Riva'nın bulduğu kalıntıları saklar. Programın kendi kaldırıcısının sildikleri, Microsoft uygulamaları ve temizlenen geçici dosyalar oraya girmez.</p></details>
  <details name="s"><summary>Riva nasıl güncellenir?{{ic:plus}}</summary><p>2.1.0 ve sonrası yeni sürümü kendisi bulup haber verir, düğmeye basman yeter. Daha eski bir sürüm kullanıyorsan yenisini bir kez buradan indir.</p></details>
+ <details name="s"><summary>Telefonla gelen uygulamayı silersem telefon bozulur mu?{{ic:plus}}</summary><p>Riva, sistemin çalışması için gerekli gördüğü uygulamalarda kaldırma düğmesini göstermez. Yine de ne işe yaradığını bilmediğin bir uygulamayı kaldırma. Kaldırdıklarını Kalıntılar sayfasından geri getirebilirsin, ama bunun için Shizuku'nun çalışıyor olması gerekir.</p></details>
+ <details name="s"><summary>İş bitince Shizuku'yu silebilir miyim?{{ic:plus}}</summary><p>Evet, kaldırdıkların silinmiş kalır. Yeni bir sistem uygulaması kaldırmak ya da birini geri getirmek istersen yeniden kurman gerekir. Kablosuz hata ayıklamayı da kapat.</p></details>
+ <details name="s"><summary>iPhone sürümü var mı?{{ic:plus}}</summary><p>Yok. iOS, bir uygulamanın başka uygulamaları görmesine veya kaldırmasına izin vermez.</p></details>
  <details name="s"><summary>Android sürümü neden izin istiyor?{{ic:plus}}</summary><p>Kullanım erişimi boyutları ve son açılma tarihini, dosya erişimi kalıntı klasörlerini görmek içindir. İkisini de vermeden uygulama kaldırabilirsin.</p></details>
  <details name="s"><summary>İnternete ne gönderiyor?{{ic:plus}}</summary><p>Yalnızca yeni sürüm var mı diye GitHub'a bakar. Program listen veya kişisel bilgilerin gönderilmez. Denetimi Güncelleme sayfasından kapatabilirsin.</p></details>
  <details name="s"><summary>Edge'i silersem Riva çalışır mı?{{ic:plus}}</summary><p>Evet. Riva, Edge'den ayrı bir bileşen olan WebView2'yi kullanır ve onu silmez. Edge'i kaldırmadan önce başka bir tarayıcı kurman gerekir.</p></details>
  <details name="s"><summary>Neden yönetici izni istiyor?{{ic:plus}}</summary><p>Tüm kullanıcılar için kurulmuş programları, hizmetleri ve sistem kayıtlarını kaldırmak için Windows bu izni şart koşar.</p></details>
  </div></div></section>
 
-<section class="end"><div class="w"><h2>Diskinde neler kalmış, bir bak</h2><div class="acts"><a class="b ink" href="{{INDIR}}">{{ic:download}}Windows için indir</a><a class="b ghost" href="{{DEPO}}">{{ic:code-xml}}Kaynak kodu</a></div></div><div class="deco" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></section>
+<section id="indir" class="end"><div class="w"><h2>Diskinde neler kalmış, bir bak</h2>
+ <div class="dl">
+  <div class="d1"><h3>{{ic:monitor}}Windows</h3><p class="v" data-v="exe">Windows 10 ve 11, 1,3 MB</p><a class="b pri" href="{{INDIR}}">{{ic:download}}RivaUninstaller.exe</a>
+   <ol><li>Dosyayı aç, kurulum yok.</li><li>SmartScreen uyarırsa <b>Ek bilgi</b>, sonra <b>Yine de çalıştır</b>.</li><li>Yönetici iznini onayla.</li></ol></div>
+  <div class="d2"><h3>{{ic:smartphone}}Android</h3><p class="v" data-v="apk">Android 8 ve üstü, 169 KB</p><a class="b ink" href="{{APK}}">{{ic:download}}RivaUninstaller.apk</a>
+   <ol><li>İndirilen dosyaya dokun.</li><li>Tarayıcın sorarsa <b>bu kaynağa izin ver</b>'i aç.</li><li>Kur ve kullanım erişimini aç.</li></ol></div>
+  <div class="d3"><h3>{{ic:fingerprint}}Dosyayı doğrula</h3><p>İndirdiğinin değişmediğinden emin ol. SHA-256 özetleri:</p><div class="sums"><button data-sum="exe" disabled>{{ic:copy}}<span>exe</span></button><button data-sum="apk" disabled>{{ic:copy}}<span>apk</span></button></div><p class="s" id="sumt" role="status"><a href="{{DEPO}}/releases/latest">Özetler sürüm sayfasında</a></p></div>
+  <a class="d4" href="{{DEPO}}"><h3>{{ic:code-xml}}Kaynak kodu</h3><p>Ne yaptığını GitHub'da satır satır incele.</p>{{ic:arrow-up-right}}</a>
+ </div></div></section>
 </main>
 <footer><div class="w"><a class="logo" href="#ana"><img src="/riva.png" alt="" width="28" height="28">Riva</a><p>Riva Uninstaller bağımsız bir projedir, Microsoft ve Google ile bağlantılı değildir. Program adları sahiplerine aittir.</p><nav aria-label="Alt bağlantılar"><a href="{{DEPO}}">GitHub</a><a href="{{DEPO}}/releases">Sürümler</a><a href="{{DEPO}}/issues">Hata bildir</a></nav></div></footer>
-<script>/*APP*/</script></body></html>
+<script>/*APP*/</script><script src="/sahne.js?{{SAHNE}}" defer></script></body></html>

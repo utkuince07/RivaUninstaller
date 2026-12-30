@@ -7,41 +7,30 @@ addEventListener('scroll',()=>ust.classList.toggle('on',scrollY>20),{passive:tru
 const open=v=>{menu.classList.toggle('op',v);mb.setAttribute('aria-expanded',v)};
 mb.onclick=()=>open(!menu.classList.contains('op'));menu.onclick=()=>open(false);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('op')){open(false);mb.focus()}});
-const spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('at',a.hash==='#'+e.target.id))}),{rootMargin:'-45% 0px -50%'});
+const spy=new IntersectionObserver(es=>es.forEach(e=>{links.forEach(a=>{if(a.hash==='#'+e.target.id)a.classList.toggle('at',e.isIntersecting)})}),{rootMargin:'-45% 0px -50%'});
 links.forEach(a=>spy.observe($(a.hash)));spy.observe($('.hero'));
 // ---- görünür olunca bir kez oynayan sahneler
 const play=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('go');play.unobserve(e.target)}}),{threshold:.4});
-document.querySelectorAll('.scene,.vault,.upcard').forEach(e=>play.observe(e));
-// ---- disk haritası: ad, GB, tazelik (0 yeni açıldı, 3 çoktandır açılmadı)
-const APPS=[['Eski oyun',71,3],['Yarış oyunu',36,2],['Fotoğraf programı',18,0],['Video düzenleyici',14,3],['Ofis paketi',9,0],['3B çizim',8,1],['Tarayıcı',5,0],['Müzik',4,0],['Antivirüs denemesi',4,3],['Toplantı',3,1],['Yazıcı yardımcısı',2,2]].map(([n,g,s],i)=>({n,g,s,i}));
-const BG=['#0B5148','#137566','#3AA893','#8BE8D6'],FG=['#D3F2EB','#fff','#03231E','#03231E'];
-const area=$('#tiles'),freeEl=$('#freed'),tray=$('#tray'),trayt=$('#trayt'),undo=$('#undo'),disk=$('#disk');
-let gone=[],shown=0,busy=false,touched=false;
-/** Kareye yakın yerleşim (squarified treemap). */
-function layout(items,x,y,w,h){const out=[],sum=items.reduce((a,b)=>a+b.g,0);let k=w*h/sum,i=0;
-  while(i<items.length){const side=Math.min(w,h);let row=[],ar=0,worst=1/0;
-    while(i+row.length<items.length){const v=items[i+row.length].g*k,a=ar+v,q=Math.max(...row.concat(v).map(z=>Math.max(side*side*z/(a*a),a*a/(side*side*z))));if(q>worst)break;row.push(v);ar=a;worst=q}
-    const t=ar/side;let o=0;row.forEach((v,n)=>{const l=v/t;out.push(w>=h?[items[i+n],x,y+o,t,l]:[items[i+n],x+o,y,l,t]);o+=l});
-    if(w>=h){x+=t;w-=t}else{y+=t;h-=t}i+=row.length}return out}
-for(const a of APPS){const b=a.el=document.createElement('button');b.className='tile';b.style.cssText=`background:${BG[a.s]};color:${FG[a.s]};animation-delay:${.15+a.i*.045}s`;b.setAttribute('aria-label',`${a.n}, ${a.g} GB. Kaldır`);
-  const s=document.createElement('span'),m=document.createElement('small');s.textContent=a.n;m.textContent=a.g+' GB';b.append(s,m);b.onclick=()=>{touched=true;remove(a)};area.append(b)}
-function draw(){const left=APPS.filter(a=>!gone.includes(a)),W=area.clientWidth,H=area.clientHeight;if(!W||!left.length)return;
-  for(const [a,x,y,w,h] of layout(left,0,0,W,H)){const s=a.el.style;s.transform=`translate(${x}px,${y}px)`;s.width=Math.max(0,w-6)+'px';s.height=Math.max(0,h-6)+'px';a.el.classList.toggle('tiny',w<92||h<58);s.fontSize=w>230&&h>150?'22px':'16px'}}
-function count(to){const from=shown,t0=performance.now();shown=to;if(still)return freeEl.textContent=to+' GB';const f=t=>{const p=Math.min(1,(t-t0)/800);if(shown!==to)return;freeEl.textContent=Math.round(from+(to-from)*(1-(1-p)**3))+' GB';if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
-function status(){const n=gone.length;trayt.textContent=n?`Karantinada ${n*3} kalıntı`:'Karantina boş';undo.hidden=!n;count(gone.reduce((a,b)=>a+b.g,0))}
-const wait=ms=>new Promise(r=>setTimeout(r,still?0:ms));
-async function remove(a){if(busy||gone.includes(a)||APPS.length-gone.length<3)return;busy=true;a.el.classList.add('out0');await wait(380);
-  if(!still){const D=disk.getBoundingClientRect(),A=a.el.getBoundingClientRect(),T=tray.getBoundingClientRect();
-    ['folder','key-round','link'].forEach((n,i)=>{const f=document.createElement('i');f.className='frag';f.append($('.st .i-'+n).cloneNode(true));disk.append(f);
-      const x=A.left-D.left+A.width*(.25+i*.25)-23,y=A.top-D.top+A.height/2-23,X=T.left-D.left-12,Y=T.top-D.top-10;
-      f.animate([{transform:`translate(${x}px,${y}px) scale(.3)`,opacity:0},{transform:`translate(${x+(i-1)*34}px,${y-34}px) rotate(${(i-1)*16}deg)`,opacity:1,offset:.35,easing:'cubic-bezier(.5,0,.8,.4)'},{transform:`translate(${X}px,${Y}px) scale(.35)`,opacity:.9}],{duration:850+i*110,easing:'ease-out',fill:'both'}).onfinish=()=>{f.remove();tray.classList.remove('hit');void tray.offsetWidth;tray.classList.add('hit')}})}
-  a.el.classList.add('out1');a.el.disabled=true;await wait(320);gone.push(a);a.el.style.visibility='hidden';draw();await wait(480);status();busy=false}
-undo.onclick=()=>{if(busy)return;touched=true;const a=gone.pop();if(!a)return;a.el.disabled=false;a.el.style.visibility='';a.el.classList.remove('out0','out1');draw();status();a.el.focus({preventScroll:true})};
-new ResizeObserver(draw).observe(area);draw();
-if(!still)setTimeout(()=>{if(!touched&&scrollY<300&&!document.hidden)remove(APPS[3])},2600);
-// ---- Android: APK son sürümde varsa doğrudan ona bağlan
-new IntersectionObserver((es,o)=>{if(!es.some(e=>e.isIntersecting))return;o.disconnect();fetch('https://api.github.com/repos/utkuince07/RivaUninstaller/releases/latest').then(r=>r.ok?r.json():null).then(r=>{if(!r)return;const a=r.assets.find(x=>x.name==='RivaUninstaller.apk');
-  if(a)$('#apk').href='https://github.com/utkuince07/RivaUninstaller/releases/latest/download/RivaUninstaller.apk';else{$('#apk').hidden=true;$('#apks').textContent='Android sürümü çok yakında burada.'}}).catch(()=>{})},{rootMargin:'500px'}).observe($('#android'));
+document.querySelectorAll('.vault,.upcard').forEach(e=>play.observe(e));
+// ---- başlıklar kelime kelime yükselir
+if(!still)document.querySelectorAll('.band h2,.end h2').forEach(t=>{const w=t.textContent.split(' ');t.setAttribute('aria-label',t.textContent);t.replaceChildren(...w.flatMap((x,i)=>{const o=document.createElement('span'),n=document.createElement('span');o.className='wo';o.ariaHidden='true';n.textContent=x;n.style.transitionDelay=i*70+'ms';o.append(n);return i?[' ',o]:[o]}));play.observe(t)});
+document.querySelectorAll('.cmp tbody tr').forEach(e=>play.observe(e));
+// ---- üstteki ilerleme çizgisi
+const pr=$('#pr');addEventListener('scroll',()=>{pr.style.transform=`scaleX(${scrollY/(document.documentElement.scrollHeight-innerHeight)})`},{passive:true});
+// ---- indirme düğmesi basıldığını belli eder
+document.querySelectorAll('a[href*="/releases/latest/download/"]').forEach(a=>a.addEventListener('click',()=>{const t=a.lastChild,o=t.textContent;if(a.classList.contains('ok'))return;a.style.width=a.offsetWidth+'px';a.classList.add('ok');t.textContent='İndirme başladı';setTimeout(()=>{a.classList.remove('ok');t.textContent=o;a.style.width=''},3500)}));
+// ---- cihaza göre öne çıkan indirme
+if(/Android/i.test(navigator.userAgent)){const g=$('#get'),a=g.querySelector('[data-os=android]'),w=g.querySelector('[data-os=win]');a.className='b pri';w.className='b out';g.prepend(a);const D=$('.dl');D.prepend($('.d2'));D.classList.add('ph')}
+// ---- son sürümün boyutu ve özetleri
+new IntersectionObserver((es,o)=>{if(!es.some(e=>e.isIntersecting))return;o.disconnect();fetch('https://api.github.com/repos/utkuince07/RivaUninstaller/releases/latest').then(r=>r.ok?r.json():null).then(r=>{if(!r)return;
+  for(const k of['exe','apk']){const f=r.assets.find(x=>x.name==='RivaUninstaller.'+k);if(!f)continue;const v=$(`[data-v=${k}]`),n=f.size>1e6?(f.size/2**20).toFixed(1).replace('.',',')+' MB':Math.round(f.size/1024)+' KB';v.textContent=`${v.textContent.replace(/,[^,]*,?[^,]*$/,'')}, ${n}, sürüm ${String(r.tag_name).slice(1)}`;
+    const h=/^sha256:([0-9a-f]{64})$/.exec(f.digest||'');if(!h)continue;const b=$(`[data-sum=${k}]`);b.disabled=false;b.lastElementChild.textContent=`${k} ${h[1].slice(0,8)}…${h[1].slice(-6)}`;b.setAttribute('aria-label',`${k} dosyasının SHA-256 özetini kopyala`);b.onclick=()=>navigator.clipboard.writeText(h[1]).then(()=>{$('#sumt').textContent=`${k} özeti kopyalandı.`},()=>{$('#sumt').textContent=h[1]})}}).catch(()=>{})},{rootMargin:'600px'}).observe($('#indir'));
+// ---- telefonda canlı deneme
+const papp=$('#papp'),goes=[...document.querySelectorAll('.goes button')],PS={home:['android-ozet','Riva Android özet ekranı: uygulamaların disk haritası'],bulk:['android-kaldir','Üç uygulama seçilmiş kaldırma listesi'],sys:['android-sistem','Telefonla gelen bir uygulama için Tamamen kaldır düğmesi'],left:['android-kalinti','Kalıntı klasörleri ve karantina']};let pg='home';
+const pshow=()=>{const w=papp.contentWindow;let n=0;if(papp.src)(function t(){if(w.jump&&w.jump(pg))return;if(++n<40)setTimeout(t,50)})()};
+papp.onload=()=>{if(pg!=='home')pshow()};
+goes.forEach(b=>b.onclick=()=>{pg=b.dataset.g;goes.forEach(x=>x.setAttribute('aria-pressed',x===b));const i=$('#pshot');i.src=`/ekran/${PS[pg][0]}.webp`;i.alt=PS[pg][1];pshow()});
+const pload=()=>{if(innerWidth>1000&&!papp.src)papp.src=papp.dataset.src},plazy=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){plazy.disconnect();pload();addEventListener('resize',pload)}},{rootMargin:'600px'});plazy.observe($('#android'));
 // ---- canlı deneme
 const app=$('#app'),shot=$('#shot'),tt=$('#tt'),tabs=[...document.querySelectorAll('#tabs button')],order=['home','programs','windows','force','startup','junk','quar'];let cur='home';
 const show=()=>{const n=app.contentDocument&&app.contentDocument.querySelectorAll('.nav');if(n&&n.length)n[order.indexOf(cur)].click()};

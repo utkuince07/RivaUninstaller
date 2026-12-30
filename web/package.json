@@ -1,0 +1,20 @@
+{
+  "name": "riva-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "react": "esbuild react/index.jsx --bundle --minify --format=iife --target=es2020 --jsx=automatic --loader:.svg=text --define:process.env.NODE_ENV='\"production\"' --legal-comments=none --outfile=../site/sahne.js",
+    "build": "npm run react && python3 ../ui/build.py node_modules"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^6.0.2",
+    "@fontsource-variable/figtree": "^6.0.0",
+    "lucide-static": "^1.97.0",
+    "motion": "^15.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
