@@ -32,9 +32,9 @@ try {
   globalThis.js = js;
   const text = s => js(`document.querySelector(${JSON.stringify(s)})?.textContent||''`);
   console.log('WebView', await js('navigator.userAgent'), 'Android', sh('getprop ro.build.version.release'));
-  await until('uygulama listesi', () => js(`S.apps&&Object.keys(S.use).length>0`)); await js(`window.hatalar=[];addEventListener('error',e=>hatalar.push(e.message));addEventListener('unhandledrejection',e=>hatalar.push(String(e.reason)));1`); await wait(1500); shot('ozet');
+  await until('uygulama listesi', () => js(`S.apps&&Object.keys(S.use).length>0`)); const dinle = () => js(`window.hatalar=[];addEventListener('error',e=>hatalar.push(e.message));addEventListener('unhandledrejection',e=>hatalar.push(String(e.reason)));1`); await dinle(); await wait(1500); shot('ozet');
   ok('İngilizce telefonda İngilizce açılır', await js('en&&document.documentElement.lang') === 'en' && /\d apps?,/.test(await text('h1'))); shot('ingilizce');
-  await js(`go('set');[...document.querySelectorAll('.chip')].find(b=>b.textContent==='Türkçe').click();1`); await wait(2500); await until('Türkçe', () => js(`!en&&!!S.apps&&S.perm.usage&&Object.keys(S.use).length>0&&S.page==='home'`)); ok('dil değişti', /uygulama/.test(await text('h1')));
+  await js(`go('set');[...document.querySelectorAll('.chip')].find(b=>b.textContent==='Türkçe').click();1`); await wait(2500); await until('Türkçe', () => js(`!en&&!!S.apps&&S.perm.usage&&Object.keys(S.use).length>0&&S.page==='home'`)); await dinle(); ok('dil değişti', /uygulama/.test(await text('h1')));
   ok('izinler görünüyor', await js('S.perm.usage&&S.perm.files'));
   ok('örnek uygulama listede', await js(`S.apps.some(a=>a.pkg==='${V}'&&a.title==='Kurban Uygulama'&&!a.sys)`));
   ok('boyut ölçüldü', await js(`(S.use['${V}']||{}).app>0`)); ok('depolama', await js('S.disk.total>S.disk.free&&S.disk.free>0'));

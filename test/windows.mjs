@@ -42,7 +42,7 @@ try {
   const point = on => dlg.getByLabel('Önce Windows geri yükleme noktası oluştur').setChecked(on);
   const done = () => dlg.locator('.steps .on[aria-current]', { hasText: 'Sonuç' }).waitFor({ timeout: 300000 });
   const close = async () => { await B(/^Kapat$/).click(); await idle(); };
-  const list = () => dlg.locator('.lo').evaluateAll(l => l.map(x => ({ on: x.querySelector('input').checked, type: x.querySelector('b').textContent, to: x.querySelector('span').textContent })));
+  const list = () => dlg.locator('.lo').evaluateAll(l => l.map(x => ({ on: x.querySelector('input').checked, type: x.querySelector('b').textContent, to: x.querySelector(':scope > span').textContent })));
   await idle(); await shot('acilis-ingilizce'); ok(await S('en') && /programs/.test(await page.locator('h1').innerText()), 'İngilizce Windows\'ta İngilizce açıldı');
   await page.locator('#lng').click(); await wait(1500); await until(() => S('!en'), 30000, 'Türkçe'); await idle(); ok(/program,/.test(await page.locator('h1').innerText()), 'Türkçeye geçti');
   await shot('acilis');
@@ -113,7 +113,7 @@ try {
   await page.getByRole('button', { name: 'Kalanları ara' }).click(); await point(false); await B('Kalıntıları ara').click(); await B('Tümünü seç').click(); await B(/karantinaya al$/).click(); await done(); await close(); ok(!existsSync(process.env.ProgramData + '\\Bambaska Ad') && !reg('HKCU:\\Software\\Bambaska Firma\\Gizli Ad'), 'Kalanlar sonradan da silindi');
   await S(`eng('Start-InstallTrace',{File:${JSON.stringify(file(/^npp/))}}).then(loadTrace).then(render)`); ok(await until(async () => ps("@(Get-Process | Where-Object { $_.Name -like 'npp*' }).Count") !== '0', 20000, 'kurulum penceresi'), 'Kurulum dosyası Riva\'dan açıldı'); ps("Get-Process | Where-Object { $_.Name -like 'npp*' } | Stop-Process -Force");
   await S('go("trace")'); await idle(); await page.getByRole('button', { name: 'Takibi iptal et' }).click(); await B('Takibi iptal et').click(); await idle(); ok(!(await S('S.trace.some(x=>x.Id==="bekleyen")')), 'Takip iptal edildi');
-  ok(await S(`eng('Start-InstallTrace',{File:'C:\\\\yok\\\\a.exe'}).then(()=>false,()=>true)`), 'Olmayan dosya reddedildi');
+  ok(await S(`eng('Start-InstallTrace',{File:'C:\\\\yok\\\\a.exe'}).then(()=>'',e=>e.message)`) === 'Kurulum dosyası bulunamadı', 'Olmayan dosya reddedildi, nedeni arayüze ulaştı');
 
   console.log('== Büyük dosyalar');
   const V = process.env.USERPROFILE + '\\Videos\\riva-buyuk.mp4', V2 = PF + '\\riva-program.bin'; ps(`mkdir '${process.env.USERPROFILE}\\Videos' -Force | Out-Null; fsutil file createnew '${V}' 7000000000 | Out-Null; fsutil file createnew '${V2}' 7100000000 | Out-Null`);
@@ -125,7 +125,7 @@ try {
   console.log('== Hatırlatma');
   const HC = process.env.ProgramData + '\\RivaUninstaller\\Hatirlatici\\RivaUninstaller.exe', task = () => ps("$t=Get-ScheduledTask -TaskPath '\\Riva\\' -TaskName Hatirlatma -EA 0; if($t){$t.Actions[0].Execute+' '+$t.Actions[0].Arguments+' '+$t.Principal.RunLevel}");
   await S('go("programs","old")'); await page.getByLabel('Dört haftada bir hatırlat').click(); await until(() => S('S.remind'), 60000, 'hatırlatma'); ok(task() === HC + ' --hatirlat Highest' && existsSync(HC), 'Görev korunan kopyayı gösteriyor', task()); await shot('hatirlatma');
-  ok(!/Users|Everyone|Authenticated/.test(ps(`(Get-Acl '${HC}').Access | Where-Object { $_.AccessControlType -eq 'Allow' -and "$($_.FileSystemRights)" -match 'Write|Modify|FullControl' } | ForEach-Object { "$($_.IdentityReference)" }`)), 'Kopyayı yalnızca yönetici değiştirebilir');
+  ok(!/Users|Everyone|Authenticated/.test(ps(`[IO.File]::GetAccessControl('${HC}').GetAccessRules($true,$true,[Security.Principal.NTAccount]) | Where-Object { $_.AccessControlType -eq 'Allow' -and "$($_.FileSystemRights)" -match 'Write|Modify|FullControl' } | ForEach-Object { "$($_.IdentityReference)" }`)), 'Kopyayı yalnızca yönetici değiştirebilir');
   ps(`mkdir '${D}','C:\\Windows\\Prefetch' -Force | Out-Null; Copy-Item C:\\Windows\\System32\\where.exe '${D}\\rivadeneme.exe'; $k='${UN}\\RivaDeneme';New-Item $k -Force|Out-Null;New-ItemProperty $k DisplayName -Value 'Riva Deneme 1.2' -Force|Out-Null;New-ItemProperty $k InstallLocation -Value '${D}' -Force|Out-Null; Set-Content C:\\Windows\\Prefetch\\RIVADENEME.EXE-1A2B3C4D.pf x; (Get-Item C:\\Windows\\Prefetch\\RIVADENEME.EXE-1A2B3C4D.pf).LastWriteTime=(Get-Date).AddDays(-200)`);
   const log = () => ps('Get-ChildItem "$env:ProgramData\\RivaUninstaller\\gunluk-*.txt" | Get-Content -Encoding UTF8 | Select-String "Hatırlatma:" | Out-String'); let code; const rem = spawn(HC, ['--hatirlat'], { stdio: 'ignore' }); rem.on('exit', c => code = c);
   await until(async () => /program 3 aydır/.test(log()), 200000, 'hatırlatma günlüğü'); await wait(2500); ps(`Add-Type -AssemblyName System.Windows.Forms,System.Drawing;$b=[Windows.Forms.Screen]::PrimaryScreen.Bounds;$i=New-Object Drawing.Bitmap $b.Width,$b.Height;[Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size);$i.Save("$PWD\\${OUT}\\bildirim.png")`);

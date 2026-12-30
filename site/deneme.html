@@ -103,7 +103,7 @@ label.f{display:grid;gap:6px;font-weight:560}
 .steps{display:flex;gap:6px;padding:18px 26px 0}.steps div{flex:1;font-size:12.5px;color:var(--dim);border-top:3px solid var(--line);padding-top:7px;font-weight:560}.steps .on{color:var(--ink);border-color:var(--acc)}
 .opt{display:flex;gap:13px;padding:13px 14px;border-radius:11px;border:1.5px solid var(--line);cursor:pointer;margin-bottom:8px}.opt:has(:checked){border-color:var(--acc);background:var(--tint)}.opt input{accent-color:var(--acc);margin-top:3px}.opt b{display:block;font-weight:620}.opt small{color:var(--dim);font-size:13px}
 .log{font-size:13px;display:grid;gap:3px;user-select:text;align-content:start}.log div{display:grid;grid-template-columns:16px 1fr;gap:8px;overflow-wrap:anywhere;color:var(--dim)}.log i{width:7px;height:7px;border-radius:50%;background:var(--line);margin:6px 0 0 4px}.log .ok i{background:var(--acc)}.log .er i{background:var(--red)}.log .er{color:var(--red)}.log .pr i{background:var(--amber)}.log .hd{color:var(--ink);font-weight:620;margin-top:7px}
-.lo{display:flex;gap:12px;padding:9px 8px;border-radius:9px;align-items:center;cursor:pointer}.lo:hover{background:var(--up)}.lo b{flex:none;width:112px;font-weight:600}.lo span{overflow-wrap:anywhere;color:var(--dim);font-size:13px}
+.lo{display:flex;gap:12px;padding:9px 8px;border-radius:9px;align-items:center;cursor:pointer}.lo:hover{background:var(--up)}.lo b{flex:none;width:112px;font-weight:600}.lo>span{overflow-wrap:anywhere;color:var(--dim);font-size:13px}
 .done{display:flex;gap:14px;align-items:center;margin-bottom:16px}.done svg{width:30px;height:30px;color:var(--acc)}.done.bad svg{color:var(--amber)}
 .toast{position:fixed;left:calc(50% + 118px);top:22px;translate:-50% 0;pointer-events:none;background:var(--ink);color:var(--bg);padding:13px 18px;border-radius:12px;font-weight:560;box-shadow:var(--shadow);z-index:70;animation:in .2s;max-width:400px}
 .pal{align-items:start;padding-top:12vh}.pal .dlg{width:min(600px,100%);max-height:62vh;overflow:hidden}.pal input{background:none;border:0;outline:0;font-size:18px;padding:20px 24px;border-bottom:1px solid var(--line)}
@@ -167,7 +167,7 @@ const newLog=()=>sink=h('div.log',{role:'log'});
 // ---- durum
 const S={page:'home',programs:[],loaded:false,sel:null,marked:new Set(),q:'',filter:'all',sort:'title',test:false,dark:matchMedia('(prefers-color-scheme: dark)').matches,quarantine:true,level:2,catalog:null,auto:null,junk:null,quar:null,disk:null,inspected:false,notify:true,lang:en?'en':'tr',trace:null,big:null,bigF:'all',scanning:false,remind:false,ver:'',rels:null,upErr:'',checking:false};
 let busy=0;
-async function work(f){busy++;$('.bar').classList.add('on');try{return await f()}catch(e){toast(tr`Hata: ${e.message}`)}finally{if(!--busy){$('.bar').classList.remove('on');render()}}}
+async function work(f){busy++;$('.bar').classList.add('on');try{return await f()}catch(e){toast(tr`Hata: ${say(e.message)}`)}finally{if(!--busy){$('.bar').classList.remove('on');render()}}}
 const save=()=>call('save',{text:JSON.stringify({dark:S.dark,quarantine:S.quarantine,level:S.level,notify:S.notify,lang:S.lang})}).catch(()=>{});
 const bytes=b=>b>=2**30?(b/2**30).toFixed(1).replace('.',en?'.':',')+' GB':b>=2**20?Math.round(b/2**20)+' MB':Math.max(b?1:0,Math.round(b/1024))+' KB';
 const days=p=>p.last?Math.max(0,Math.floor((Date.now()-new Date(p.last))/864e5)):null;
@@ -185,7 +185,7 @@ async function loadPrograms(){const r=await eng('Get-Programs');S.programs=r.map
 const loadDisk=async()=>{S.disk=await call('disk')},loadAuto=async()=>{S.auto=await eng('Get-Autoruns')},loadJunk=async()=>{S.junk=await eng('Find-Junk');S.junk.forEach(j=>j.on=j.Selected&&j.Count>0)},loadQuar=async()=>{S.quar=await eng('Get-Quarantine')},
 loadTrace=async()=>{S.trace=(await eng('Get-InstallTraces')).sort((a,b)=>b.Date.localeCompare(a.Date))},
 loadCatalog=async()=>{const ids=new Set(await eng('Test-CatalogInstalled'));S.catalog=(await eng('Get-Catalog')).filter(c=>ids.has(c.Id))};
-const soft=f=>f().then(render).catch(e=>toast(tr`Hata: ${e.message}`));
+const soft=f=>f().then(render).catch(e=>toast(tr`Hata: ${say(e.message)}`));
 async function refreshAll(){S.catalog=null;await work(async()=>{await loadPrograms();for(const f of[loadDisk,loadAuto,loadQuar,loadTrace])await soft(f)})}
 // ---- filtreler
 const FIL={all:[tr('Tümü'),()=>true],big:[tr('1 GB üstü'),p=>p.bytes>=2**30],old:[tr('3 aydır açılmayan'),p=>days(p)>90],fresh:[tr('Yeni kurulan'),p=>/^\d{8}$/.test(p.Date)&&Date.now()-new Date(p.Date.replace(/(....)(..)(..)/,'$1-$2-$3'))<30*864e5],broken:[tr('Kaldırıcısı bozuk'),p=>p.Broken],store:[tr('Mağaza'),isStore]};

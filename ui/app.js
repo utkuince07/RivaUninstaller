@@ -23,7 +23,7 @@ const newLog=()=>sink=h('div.log',{role:'log'});
 // ---- durum
 const S={page:'home',programs:[],loaded:false,sel:null,marked:new Set(),q:'',filter:'all',sort:'title',test:false,dark:matchMedia('(prefers-color-scheme: dark)').matches,quarantine:true,level:2,catalog:null,auto:null,junk:null,quar:null,disk:null,inspected:false,notify:true,lang:en?'en':'tr',trace:null,big:null,bigF:'all',scanning:false,remind:false,ver:'',rels:null,upErr:'',checking:false};
 let busy=0;
-async function work(f){busy++;$('.bar').classList.add('on');try{return await f()}catch(e){toast(tr`Hata: ${e.message}`)}finally{if(!--busy){$('.bar').classList.remove('on');render()}}}
+async function work(f){busy++;$('.bar').classList.add('on');try{return await f()}catch(e){toast(tr`Hata: ${say(e.message)}`)}finally{if(!--busy){$('.bar').classList.remove('on');render()}}}
 const save=()=>call('save',{text:JSON.stringify({dark:S.dark,quarantine:S.quarantine,level:S.level,notify:S.notify,lang:S.lang})}).catch(()=>{});
 const bytes=b=>b>=2**30?(b/2**30).toFixed(1).replace('.',en?'.':',')+' GB':b>=2**20?Math.round(b/2**20)+' MB':Math.max(b?1:0,Math.round(b/1024))+' KB';
 const days=p=>p.last?Math.max(0,Math.floor((Date.now()-new Date(p.last))/864e5)):null;
@@ -41,7 +41,7 @@ async function loadPrograms(){const r=await eng('Get-Programs');S.programs=r.map
 const loadDisk=async()=>{S.disk=await call('disk')},loadAuto=async()=>{S.auto=await eng('Get-Autoruns')},loadJunk=async()=>{S.junk=await eng('Find-Junk');S.junk.forEach(j=>j.on=j.Selected&&j.Count>0)},loadQuar=async()=>{S.quar=await eng('Get-Quarantine')},
 loadTrace=async()=>{S.trace=(await eng('Get-InstallTraces')).sort((a,b)=>b.Date.localeCompare(a.Date))},
 loadCatalog=async()=>{const ids=new Set(await eng('Test-CatalogInstalled'));S.catalog=(await eng('Get-Catalog')).filter(c=>ids.has(c.Id))};
-const soft=f=>f().then(render).catch(e=>toast(tr`Hata: ${e.message}`));
+const soft=f=>f().then(render).catch(e=>toast(tr`Hata: ${say(e.message)}`));
 async function refreshAll(){S.catalog=null;await work(async()=>{await loadPrograms();for(const f of[loadDisk,loadAuto,loadQuar,loadTrace])await soft(f)})}
 // ---- filtreler
 const FIL={all:[tr('Tümü'),()=>true],big:[tr('1 GB üstü'),p=>p.bytes>=2**30],old:[tr('3 aydır açılmayan'),p=>days(p)>90],fresh:[tr('Yeni kurulan'),p=>/^\d{8}$/.test(p.Date)&&Date.now()-new Date(p.Date.replace(/(....)(..)(..)/,'$1-$2-$3'))<30*864e5],broken:[tr('Kaldırıcısı bozuk'),p=>p.Broken],store:[tr('Mağaza'),isStore]};
