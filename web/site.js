@@ -35,7 +35,7 @@ goes.forEach(b=>b.onclick=()=>{pg=b.dataset.g;goes.forEach(x=>x.setAttribute('ar
 const pload=()=>{if(innerWidth>1000&&!papp.src)papp.src=papp.dataset.src},plazy=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){plazy.disconnect();pload();addEventListener('resize',pload)}},{rootMargin:'600px'});plazy.observe($('#android'));
 // ---- canlı deneme
 const app=$('#app'),shot=$('#shot'),tt=$('#tt'),tabs=[...document.querySelectorAll('#tabs button')],order=['home','programs','trace','windows','force','startup','junk','big','quar'];let cur='home';
-const show=()=>{const n=app.contentDocument&&app.contentDocument.querySelectorAll('.nav');if(n&&n.length)n[order.indexOf(cur)].click()};
+let geç;const show=()=>{const n=app.contentDocument&&app.contentDocument.querySelectorAll('.nav');clearTimeout(geç);if(!app.src)return;if(!n||!n.length||!app.contentWindow.kapat){geç=setTimeout(show,80);return}const w=app.contentWindow;if(!w.kapat())return w.location.reload();if(cur==='batch')w.toplu();else n[order.indexOf(cur)].click()};
 app.onload=show;
 const lazy=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){lazy.disconnect();if(innerWidth>1000)app.src=app.dataset.src}},{rootMargin:'600px'});lazy.observe($('#dene'));
 addEventListener('resize',()=>{if(innerWidth>1000&&!app.src)app.src=app.dataset.src});

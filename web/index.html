@@ -42,6 +42,7 @@
  <div class="sh"><h2>İndirmeden dene</h2><p class="big-only">Aşağıdaki pencere programın gerçek arayüzü. Örnek verilerle çalışır, bilgisayarına dokunmaz.</p><p class="small-only">Bunlar programın gerçek ekranları. Bilgisayardan girersen canlı deneyebilirsin.</p></div>
  <div class="tabs" role="tablist" aria-label="Riva sayfaları" id="tabs">
   <button role="tab" aria-selected="true" data-p="home" data-t="Hangi programın ne kadar yer kapladığını ve ne zamandır açılmadığını tek bakışta gör.">{{ic:layout-dashboard}}Disk haritası</button>
+  <button role="tab" aria-selected="false" tabindex="-1" data-p="batch" data-t="Birkaç programı işaretle, Riva bir kez sorsun. Hepsini sırayla kaldırır, kalıntıları sonda tek listede gösterir.">{{ic:list-checks}}Toplu kaldırma</button>
   <button role="tab" aria-selected="false" tabindex="-1" data-p="trace" data-t="Programı Riva ile kur, eklediği her klasörü ve kaydı not etsin. Kaldırırken adı benzemeyen kalıntıları da bulur.">{{ic:radar}}Kurulum takibi</button>
   <button role="tab" aria-selected="false" tabindex="-1" data-p="windows" data-t="Edge, Copilot, OneDrive, Teams ve Xbox gibi uygulamaları kaldırır, geri gelmelerini engellemeye çalışır.">{{ic:package-x}}Microsoft</button>
   <button role="tab" aria-selected="false" tabindex="-1" data-p="force" data-t="Kaldırıcısı bozuk programı klasöründen bulur. Nişanı bir pencereye sürükle, hangi programa ait olduğunu öğren.">{{ic:crosshair}}Zorla kaldır</button>
@@ -101,7 +102,7 @@
  <details name="s"><summary>Telefonla gelen uygulamayı silersem telefon bozulur mu?{{ic:plus}}</summary><p>Riva, sistemin çalışması için gerekli gördüğü uygulamalarda kaldırma düğmesini göstermez. Yine de ne işe yaradığını bilmediğin bir uygulamayı kaldırma. Kaldırdıklarını Kalıntılar sayfasından geri getirebilirsin, ama bunun için Shizuku'nun çalışıyor olması gerekir.</p></details>
  <details name="s"><summary>İş bitince Shizuku'yu silebilir miyim?{{ic:plus}}</summary><p>Evet, kaldırdıkların silinmiş kalır. Yeni bir sistem uygulaması kaldırmak ya da birini geri getirmek istersen yeniden kurman gerekir. Kablosuz hata ayıklamayı da kapat.</p></details>
  <details name="s"><summary>iPhone sürümü var mı?{{ic:plus}}</summary><p>Yok. iOS, bir uygulamanın başka uygulamaları görmesine veya kaldırmasına izin vermez.</p></details>
- <details name="s"><summary>Android sürümü neden izin istiyor?{{ic:plus}}</summary><p>Kullanım erişimi boyutları ve son açılma tarihini, dosya erişimi kalıntı klasörlerini görmek içindir. İkisini de vermeden uygulama kaldırabilirsin.</p></details>
+ <details name="s"><summary>Android sürümü neden izin istiyor?{{ic:plus}}</summary><p>Kullanım erişimi boyutları ve son açılma tarihini, dosya erişimi kalıntı klasörlerini ve büyük dosyaları görmek içindir. İkisini de vermeden uygulama kaldırabilirsin.</p></details>
  <details name="s"><summary>İnternete ne gönderiyor?{{ic:plus}}</summary><p>Yalnızca yeni sürüm var mı diye GitHub'a bakar. Program listen veya kişisel bilgilerin gönderilmez. Denetimi Güncelleme sayfasından kapatabilirsin.</p></details>
  <details name="s"><summary>Edge'i silersem Riva çalışır mı?{{ic:plus}}</summary><p>Evet. Riva, Edge'den ayrı bir bileşen olan WebView2'yi kullanır ve onu silmez. Edge'i kaldırmadan önce başka bir tarayıcı kurman gerekir.</p></details>
  <details name="s"><summary>Neden yönetici izni istiyor?{{ic:plus}}</summary><p>Tüm kullanıcılar için kurulmuş programları, hizmetleri ve sistem kayıtlarını kaldırmak için Windows bu izni şart koşar.</p></details>
@@ -109,9 +110,9 @@
 
 <section id="indir" class="end"><div class="w"><h2>Diskinde neler kalmış, bir bak</h2>
  <div class="dl">
-  <div class="d1"><h3>{{ic:monitor}}Windows</h3><p class="v" data-v="exe">Windows 10 ve 11, 1,3 MB</p><a class="b pri" href="{{INDIR}}">{{ic:download}}RivaUninstaller.exe</a>
+  <div class="d1"><h3>{{ic:monitor}}Windows</h3><p class="v" data-v="exe">Windows 10 ve 11, 1,4 MB</p><a class="b pri" href="{{INDIR}}">{{ic:download}}RivaUninstaller.exe</a>
    <ol><li>Dosyayı aç, kurulum yok.</li><li>SmartScreen uyarırsa <b>Ek bilgi</b>, sonra <b>Yine de çalıştır</b>.</li><li>Yönetici iznini onayla.</li></ol></div>
-  <div class="d2"><h3>{{ic:smartphone}}Android</h3><p class="v" data-v="apk">Android 8 ve üstü, 169 KB</p><a class="b ink" href="{{APK}}">{{ic:download}}RivaUninstaller.apk</a>
+  <div class="d2"><h3>{{ic:smartphone}}Android</h3><p class="v" data-v="apk">Android 8 ve üstü, 177 KB</p><a class="b ink" href="{{APK}}">{{ic:download}}RivaUninstaller.apk</a>
    <ol><li>İndirilen dosyaya dokun.</li><li>Tarayıcın sorarsa <b>bu kaynağa izin ver</b>'i aç.</li><li>Kur ve kullanım erişimini aç.</li></ol></div>
   <div class="d3"><h3>{{ic:fingerprint}}Dosyayı doğrula</h3><p>İndirdiğinin değişmediğinden emin ol. SHA-256 özetleri:</p><div class="sums"><button data-sum="exe" disabled>{{ic:copy}}<span>exe</span></button><button data-sum="apk" disabled>{{ic:copy}}<span>apk</span></button></div><p class="s" id="sumt" role="status"><a href="{{DEPO}}/releases/latest">Özetler sürüm sayfasında</a></p></div>
   <a class="d4" href="{{DEPO}}"><h3>{{ic:code-xml}}Kaynak kodu</h3><p>Ne yaptığını GitHub'da satır satır incele.</p>{{ic:arrow-up-right}}</a>

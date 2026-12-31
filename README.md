@@ -1,12 +1,12 @@
 # Riva Uninstaller
 
-**English:** Free uninstaller for Windows and Android. It removes the program, finds what it left behind and quarantines it, so you can restore if something breaks. The apps and the [website](https://rivauninstaller.vercel.app/en) are available in English and Turkish. [Download](https://github.com/utkuince07/rivauninstaller/releases)
+**[English](README.en.md)**
 
 Windows ve Android için program kaldırıcı. Programı kaldırır, geride kalanları bulur ve silmek yerine karantinaya alır; bir şey bozulursa geri yüklersin.
 
-![Genel bakış](docs/genel-bakis.png)
+![Riva genel bakış: programların disk haritası](docs/genel-bakis.png)
 
-**[İndir](https://github.com/utkuince07/rivauninstaller/releases)** · **[Siteyi aç](https://rivauninstaller.vercel.app)** · Windows 10/11 için tek exe, Android 8 ve üstü için APK. Beta sürümdür.
+**[İndir](https://github.com/utkuince07/RivaUninstaller/releases/latest)** · **[Siteyi aç](https://rivauninstaller.vercel.app)** · Windows 10/11 için tek exe, Android 8 ve üstü için APK. Beta sürümdür.
 
 ## Ne yapar?
 
@@ -16,7 +16,7 @@ Windows ve Android için program kaldırıcı. Programı kaldırır, geride kala
 - **Microsoft uygulamaları:** Edge, Copilot, OneDrive, Xbox gibi uygulamaları kaldırır ve geri gelmelerini engellemeye çalışır.
 - **Zorla kaldırma:** Kaldırıcısı bozuk veya listede olmayan programlar için.
 - **Kurulum takibi:** Kurulumdan önceki ve sonraki hali karşılaştırır, eklenen klasör, kayıt, hizmet ve kısayolları not eder. Kaldırırken bunlar da aranır.
-- **Toplu kaldırma:** Birkaç program seçince bir kez sorar, hepsini sırayla kaldırır, kalıntıları sonda tek listede gösterir.
+- **Toplu kaldırma:** Birkaç program seçince bir kez sorar, hepsini sırayla kaldırır, kalıntıları sonda tek listede gösterir. Kaldırılamayan programın dosyalarına dokunmaz.
 - **Büyük dosyalar:** Windows'ta 100 MB'tan (telefonda 50 MB'tan) büyük dosyaları sıralar. Kişisel dosyalar Geri Dönüşüm Kutusu'na gönderilebilir, program ve sistem dosyaları kilitlidir.
 - **Hatırlatma:** İstersen dört haftada bir, 3 aydır açılmayan programları Windows bildirimiyle haber verir. Kapalı gelir.
 - **Dil:** Türkçe ve İngilizce.
@@ -24,11 +24,18 @@ Windows ve Android için program kaldırıcı. Programı kaldırır, geride kala
 - **Güncelleme:** Yeni sürüm çıkınca haber verir; tek düğmeyle indirir, SHA-256 ile doğrular ve yeniden açılır. Sen istemeden hiçbir şey inmez.
 - **Deneme modu:** Ne yapılacağını gösterir, hiçbir şey silmez.
 
+![Toplu kaldırma penceresi](docs/toplu-kaldirma.png)
+
 ## Android sürümü
+
+| Özet | Toplu seçim | Büyük dosyalar | Telefonla gelenler |
+|:-:|:-:|:-:|:-:|
+| <img src="site/ekran/android-ozet.webp" width="200" alt="Uygulamaların disk haritası"> | <img src="site/ekran/android-kaldir.webp" width="200" alt="Üç uygulama seçilmiş kaldırma listesi"> | <img src="site/ekran/android-dosyalar.webp" width="200" alt="Telefondaki büyük dosyaların listesi"> | <img src="site/ekran/android-sistem.webp" width="200" alt="Telefonla gelen uygulama için Tamamen kaldır düğmesi"> |
 
 - Uygulamaları boyutuna, önbelleğine ve son kullanımına göre sıralar, disk haritasında gösterir.
 - Seçtiklerini sırayla kaldırır. Her birinde Android'in kendi onay penceresi açılır; root gerekmez.
 - Ortak depolamada kalan klasörleri bulur, karantinaya alır ve geri yükler. `Android/data` klasörlerini Android kendisi siler.
+- **Dosyalar** sekmesinde 50 MB'tan büyük video, arşiv ve diğer dosyaları listeler. Seçtiklerini onayınla kalıcı olarak siler, bunlar karantinaya gitmez.
 - Telefonla gelen uygulamaları [Shizuku](https://shizuku.rikka.app/) kuruluysa bilgisayarsız ve root'suz kaldırır, istersen geri getirir. Shizuku yoksa devre dışı bırakma sayfasını açar veya adb komutunu gösterir. Kritik sistem uygulamaları korunur.
 - Yeni sürümü haber verir, SHA-256 ile doğrular ve kurar.
 

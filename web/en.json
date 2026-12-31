@@ -118,7 +118,7 @@
  "iPhone sürümü var mı?": "Is there an iPhone version?",
  "Yok. iOS, bir uygulamanın başka uygulamaları görmesine veya kaldırmasına izin vermez.": "No. iOS doesn't let an app see or remove other apps.",
  "Android sürümü neden izin istiyor?": "Why does the Android version ask for permissions?",
- "Kullanım erişimi boyutları ve son açılma tarihini, dosya erişimi kalıntı klasörlerini görmek içindir. İkisini de vermeden uygulama kaldırabilirsin.": "Usage access is for sizes and last use, file access is for leftover folders. You can uninstall apps without either.",
+ "Kullanım erişimi boyutları ve son açılma tarihini, dosya erişimi kalıntı klasörlerini ve büyük dosyaları görmek içindir. İkisini de vermeden uygulama kaldırabilirsin.": "Usage access is for sizes and last use, file access is for leftover folders and large files. You can uninstall apps without either.",
  "İnternete ne gönderiyor?": "What does it send over the internet?",
  "Yalnızca yeni sürüm var mı diye GitHub'a bakar. Program listen veya kişisel bilgilerin gönderilmez. Denetimi Güncelleme sayfasından kapatabilirsin.": "It only checks GitHub for a new version. Your program list and personal information are not sent. You can turn the check off on the Updates page.",
  "Edge'i silersem Riva çalışır mı?": "Will Riva work if I remove Edge?",
@@ -126,14 +126,14 @@
  "Neden yönetici izni istiyor?": "Why does it need administrator rights?",
  "Tüm kullanıcılar için kurulmuş programları, hizmetleri ve sistem kayıtlarını kaldırmak için Windows bu izni şart koşar.": "Windows requires it to remove services, system registry entries and programs installed for all users.",
  "Diskinde neler kalmış, bir bak": "See what's left on your disk",
- "Windows 10 ve 11, 1,3 MB": "Windows 10 and 11, 1.3 MB",
+ "Windows 10 ve 11, 1,4 MB": "Windows 10 and 11, 1.4 MB",
  "Dosyayı aç, kurulum yok.": "Open the file. There's nothing to install.",
  "SmartScreen uyarırsa ": "If SmartScreen warns you, choose ",
  "Ek bilgi": "More info",
  ", sonra ": ", then ",
  "Yine de çalıştır": "Run anyway",
  "Yönetici iznini onayla.": "Approve the administrator prompt.",
- "Android 8 ve üstü, 169 KB": "Android 8 and later, 169 KB",
+ "Android 8 ve üstü, 177 KB": "Android 8 and later, 177 KB",
  "İndirilen dosyaya dokun.": "Tap the downloaded file.",
  "Tarayıcın sorarsa ": "If your browser asks, turn on ",
  "bu kaynağa izin ver": "allow from this source",
@@ -154,5 +154,6 @@
  "100 MB'tan büyükler": "Over 100 MB",
  "50 MB'tan büyükler": "Over 50 MB",
  "Büyük dosyaları bul": "Find large files",
- "50 MB'tan büyük video ve indirilenler": "Videos and downloads over 50 MB"
+ "50 MB'tan büyük video ve indirilenler": "Videos and downloads over 50 MB",
+ "Birkaç programı işaretle, Riva bir kez sorsun. Hepsini sırayla kaldırır, kalıntıları sonda tek listede gösterir.": "Tick a few programs and Riva asks once. It uninstalls them one after another and shows all leftovers in one list at the end."
 }
