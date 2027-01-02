@@ -28,7 +28,7 @@ def pack(src):
             else: o += k[i]; i += 1
         keys.add(o)
     assert not keys - set(en['ui']), ('İngilizcesi yok', keys - set(en['ui']))
-    return R('index.html').replace('/*FONTS*/', fonts).replace('/*STYLE*/', R('style.css')).replace('/*ICONS*/null', json.dumps(icons)).replace('/*APP*/', js.replace('/*EN*/null', json.dumps(en, ensure_ascii=False, separators=(',', ':'))))
+    return R('index.html').replace('/*FONTS*/', fonts).replace('/*STYLE*/', R('style.css')).replace('/*ICONS*/null', json.dumps(icons)).replace('/*APP*/', (here / 'hareket.js').read_text(encoding='utf-8') + js.replace('/*EN*/null', json.dumps(en, ensure_ascii=False, separators=(',', ':'))))
 out = pack(here); (here / 'ui.html').write_text(out, encoding='utf-8')
 android = here.parent / 'android'; (android / 'assets').mkdir(exist_ok=True)
 (android / 'assets/app.html').write_text(pack(android / 'ui'), encoding='utf-8')
