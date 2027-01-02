@@ -2,7 +2,7 @@
 """Yayımlanmış sürüm için winget dosyalarını üretir. Kullanım: hazirla.py [sürüm]   (boşsa son sürüm)
 Çıktı: winget/cikti/ ve microsoft/winget-pkgs deposuna tarayıcıdan ekleme bağlantıları."""
 import json, os, pathlib, re, sys, urllib.parse, urllib.request
-REPO, ID, SCHEMA = 'utkuince07/RivaUninstaller', 'utkuince07.RivaUninstaller', '1.10.0'
+REPO, ID, SCHEMA = 'utkuince07/RivaUninstaller', 'utkuince07.RivaUninstaller', '1.28.0'
 q = urllib.request.Request(f'https://api.github.com/repos/{REPO}/releases?per_page=20', headers={'User-Agent': 'RivaUninstaller'})
 if os.environ.get('GH_TOKEN'): q.add_header('Authorization', 'Bearer ' + os.environ['GH_TOKEN'])
 has = lambda r: any(a['name'] == 'RivaUninstaller.exe' for a in r['assets'])   # yeni açılan sürümün dosyaları testlerden sonra gelir
