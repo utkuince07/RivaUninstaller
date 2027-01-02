@@ -171,6 +171,10 @@ jobs:
         run: |
           $env:PYTHONIOENCODING='utf-8'; [Console]::OutputEncoding=[Text.Encoding]::UTF8
           python winget/hazirla.py | ForEach-Object { $_.Substring(0, [Math]::Min(120, $_.Length)) }; if ($LASTEXITCODE) { exit 1 }
+          # Runner'daki winget eski kalabiliyor ve yeni şemayı tanımıyor; son sürümü kurulur
+          gh release download --repo microsoft/winget-cli --pattern '*.msixbundle' --pattern 'DesktopAppInstaller_Dependencies.zip' --dir wg; if ($LASTEXITCODE) { exit 1 }
+          Expand-Archive wg/DesktopAppInstaller_Dependencies.zip wg/dep
+          powershell -NoProfile -Command "Get-ChildItem wg/dep/x64 -Include *.appx,*.msix -Recurse | ForEach-Object { Add-AppxPackage $_.FullName -ErrorAction SilentlyContinue }; Add-AppxPackage (Get-ChildItem wg/*.msixbundle).FullName -ForceApplicationShutdown"
           winget --version
           winget validate --manifest winget/cikti; if ($LASTEXITCODE) { exit 1 }
           winget settings --enable LocalManifestFiles
